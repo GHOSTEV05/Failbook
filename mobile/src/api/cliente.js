@@ -78,7 +78,8 @@ function crearCliente({ baseUrl, obtenerToken = () => null, alCaducarSesion = ()
       f.append('ubicacionId', ubicacionId);
       f.append('claveEnvio', claveEnvio);
       if (idDuplicadoDe) f.append('idDuplicadoDe', idDuplicadoDe);
-      evidencias.forEach((e) => f.append('evidencias', { uri: e.uri, name: e.nombre, type: e.tipo }));
+      // El fetch de Expo (SDK 58) solo acepta Blob o archivos con bytes(): la app entrega un File de expo-file-system.
+      evidencias.forEach((e) => f.append('evidencias', e.archivo || { uri: e.uri, name: e.nombre, type: e.tipo }));
       return solicitar('POST', '/reportes', { formulario: f });
     },
     // Participación (CUS-06, 07)

@@ -50,6 +50,15 @@ test('409 POSIBLE_DUPLICADO conserva la lista de relacionados', async () => {
   });
 });
 
+test('adjunta el archivo de la foto cuando existe (fetch de Expo)', async () => {
+  const { fetchImpl, llamadas } = falsoFetch([{ status: 201, body: { constancia: { idReporte: 'r1' } } }]);
+  global.FormData = class { constructor() { this.partes = []; } append(k, v) { this.partes.push([k, v]); } };
+  const archivo = { name: 'abc.jpg', type: 'image/jpeg', bytes: async () => new Uint8Array([1]) };
+  await crearCliente({ baseUrl: 'http://api', fetchImpl }).publicarReporte({ descripcion: 'd', ubicacionId: 'u', claveEnvio: 'c', evidencias: [{ uri: 'file:///a.jpg', nombre: 'evidencia-1.jpg', tipo: 'image/jpeg', archivo }] });
+  assert.deepStrictEqual(llamadas[0].body.partes.find(([k]) => k === 'evidencias'), ['evidencias', archivo]);
+  assert.strictEqual(llamadas[0].headers['Content-Type'], undefined);
+});
+
 test('sin conexión o sin URL configurada: mensajes comprensibles', async () => {
   const { fetchImpl } = falsoFetch([new TypeError('Network request failed')]);
   await assert.rejects(crearCliente({ baseUrl: 'http://api', fetchImpl }).reportes(), /No pudimos conectar con el servidor/);

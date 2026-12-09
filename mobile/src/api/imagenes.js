@@ -27,5 +27,6 @@ export async function obtenerFoto(origen, indice) {
   const opciones = { mediaTypes: ['images'], quality: 1, exif: false };
   const r = origen === 'camara' ? await ImagePicker.launchCameraAsync(opciones) : await ImagePicker.launchImageLibraryAsync(opciones);
   if (r.canceled || !r.assets || !r.assets.length) return null;
-  return prepararEvidencia(r.assets[0], indice, { manipular, medirBytes });
+  const evidencia = await prepararEvidencia(r.assets[0], indice, { manipular, medirBytes });
+  return { ...evidencia, archivo: new File(evidencia.uri) };
 }
