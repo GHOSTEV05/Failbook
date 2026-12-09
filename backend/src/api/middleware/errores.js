@@ -7,6 +7,7 @@ const ESTADO_POR_TIPO = {
   [TipoError.NO_ENCONTRADO]: 404,
   [TipoError.CONFLICTO]: 409,
   [TipoError.REGLA]: 422,
+  [TipoError.NO_DISPONIBLE]: 503,
 };
 
 const MENSAJES_MULTER = {

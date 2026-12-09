@@ -1,4 +1,5 @@
 require('dotenv').config();
+const politicaDatos = require('./politicaDatos');
 
 const entero = (valor, defecto) => {
   const n = Number.parseInt(valor, 10);
@@ -35,6 +36,7 @@ function cargarConfig(env = process.env) {
     urlPublica: env.URL_PUBLICA || 'http://localhost:3000',
     dominioCorreo: env.DOMINIO_CORREO || 'unicartagena.edu.co',
     versionPolitica: env.VERSION_POLITICA_DATOS || '1.0',
+    politicaDatos: politicaDatos(env.VERSION_POLITICA_DATOS || '1.0'),
     horasVigenciaVerificacion: entero(env.HORAS_VIGENCIA_VERIFICACION, 24),
     umbralMeGusta: entero(env.UMBRAL_ME_GUSTA, 5),
     umbralParticipacion: entero(env.UMBRAL_PARTICIPACION, 10),

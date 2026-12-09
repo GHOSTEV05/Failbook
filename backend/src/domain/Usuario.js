@@ -1,18 +1,31 @@
-const { Rol, Permiso } = require('./enums');
-const { ErrorValidacion } = require('./errores');
+const { Rol, Permiso, TipoVinculo } = require('./enums');
+const { ErrorValidacion, ErrorRegla } = require('./errores');
 
 const NOMBRE_MAX = 120;
 
 // Clase abstracta. Cada subclase define sus permisos (RD05, RNF-11).
 class Usuario {
-  constructor({ id, nombre, correoInstitucional, rol, activo = false, fechaCreacion = new Date() }) {
+  constructor({
+    id,
+    nombre,
+    correoInstitucional,
+    rol,
+    activo = false,
+    fechaCreacion = new Date(),
+    credencialHash = null,
+    codigoVerificacion = null,
+    codigoVerificacionExpira = null,
+  }) {
     if (new.target === Usuario) throw new Error('Usuario es abstracta');
     this.id = id;
     this.nombre = nombre;
-    this.correoInstitucional = correoInstitucional;
+    this.correoInstitucional = typeof correoInstitucional === 'string' ? correoInstitucional.trim().toLowerCase() : correoInstitucional;
     this.rol = rol;
     this.activo = activo;
     this.fechaCreacion = fechaCreacion;
+    this.credencialHash = credencialHash;
+    this.codigoVerificacion = codigoVerificacion;
+    this.codigoVerificacionExpira = codigoVerificacionExpira;
   }
 
   static esCorreoInstitucional(correo, dominio) {
@@ -42,8 +55,38 @@ class Usuario {
     this.nombre = limpio;
   }
 
-  activar() {
+  // RF-37: la confirmación tiene vigencia y se puede reenviar.
+  asignarVerificacion(codigo, expira) {
+    this.codigoVerificacion = codigo;
+    this.codigoVerificacionExpira = expira;
+  }
+
+  confirmarCorreo(ahora = new Date()) {
+    if (this.activo) return;
+    if (!this.codigoVerificacionExpira || this.codigoVerificacionExpira.getTime() < ahora.getTime()) {
+      throw new ErrorRegla('VERIFICACION_VENCIDA', 'El enlace de confirmación venció. Solicita que te lo enviemos de nuevo.');
+    }
     this.activo = true;
+    this.codigoVerificacion = null;
+    this.codigoVerificacionExpira = null;
+  }
+
+  cambiarCredencialHash(hash) {
+    this.credencialHash = hash;
+  }
+
+  // Lo que puede ver el propio titular (nunca el hash ni el código de verificación).
+  datosPropios() {
+    return {
+      id: this.id,
+      nombre: this.nombre,
+      correoInstitucional: this.correoInstitucional,
+      rol: this.rol,
+      tipoVinculo: this.tipoVinculo || null,
+      dependenciaId: this.dependenciaId || null,
+      activo: this.activo,
+      fechaCreacion: this.fechaCreacion,
+    };
   }
 }
 
@@ -68,6 +111,13 @@ class Reportante extends Usuario {
 
   permisos() {
     return PERMISOS_REPORTANTE;
+  }
+
+  cambiarTipoVinculo(tipoVinculo) {
+    if (tipoVinculo !== null && !TipoVinculo[tipoVinculo]) {
+      throw new ErrorValidacion('El tipo de vínculo no es válido.', [{ campo: 'tipoVinculo', mensaje: 'Elige ESTUDIANTE o DOCENTE.' }]);
+    }
+    this.tipoVinculo = tipoVinculo;
   }
 }
 

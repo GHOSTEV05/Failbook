@@ -13,3 +13,16 @@ Decisiones tomadas por vacíos o contradicciones entre documentos. Orden de prio
 | D-06 | Node 18 está instalado en el equipo de desarrollo; el código no usa nada exclusivo de Node 20, pero producción debe usar Node 20+ (DIS). | Entorno disponible. |
 | D-07 | El saneamiento (RNF-14) quita etiquetas HTML, los símbolos `<` `>` y caracteres de control, y recorta espacios. | Lo más simple que impide XSS al mostrar el texto. |
 | D-08 | Las fechas se guardan en UTC (`timezone: 'Z'` en mysql2). | Evita desfases entre contenedor y servidor. |
+
+## S1 · Cuentas (CUS-14, 15, 16)
+| # | Decisión | Motivo |
+|---|---|---|
+| D-09 | `tipoVinculo` es **opcional** en el registro y editable en `PATCH /cuenta`. | CUS-14 solo pide nombre, correo y contraseña; docs/06 lo incluye. Se acepta sin exigirlo. |
+| D-10 | El enlace de confirmación vence a las **24 h** (`HORAS_VIGENCIA_VERIFICACION`). | CUS-14 y RF-37 exigen vigencia sin fijar el valor. |
+| D-11 | Además de `POST /auth/verificar-correo`, existe `GET /api/auth/verificar-correo?token=…`, que es el enlace del correo y responde una página sencilla. Se agregó `POST /auth/reenviar-verificacion` (RF-37) y `GET /auth/politica-datos` (RNF-15: consultable en cualquier momento). | Los correos se abren en un navegador. |
+| D-12 | Contraseña: de 8 a 72 caracteres, con letras y números (`PoliticaCredencial`). | RF-40 pide validar sin fijar reglas; 72 es el límite de bcrypt. |
+| D-13 | Reenviar la confirmación responde lo mismo exista o no la cuenta; el login con datos incorrectos responde siempre el mismo mensaje (RF-38). Solo si la contraseña es correcta y la cuenta no está activa se informa `CUENTA_NO_VERIFICADA` (CUS-15). | No revelar qué correos están registrados. |
+| D-14 | Si falla el envío del correo de confirmación, se borra la cuenta pendiente recién creada y se responde 503 para reintentar (CUS-14, excepción). | "No deja una cuenta incompleta". |
+| D-15 | Las cuentas del Gestor (`gestor@…`) y de cada Dependencia (correo de `dependencia_receptora`) se crean con `npm run semilla`, contraseña inicial `SEMILLA_PASSWORD` (por defecto `Cambiar1234`). | RNF-11: esas cuentas las provee la Universidad; no se registran desde la app. |
+| D-16 | En la bitácora de cuentas se registra la acción y los **nombres** de los campos cambiados, nunca sus valores. Las entradas de cuenta tienen `idReporte = null`. | RNF-13 sin exponer datos personales. |
+| D-17 | Se añadió el tipo de error `NO_DISPONIBLE` (503) para fallos de servicios externos (correo). | docs/06 no define un código para ese caso. |

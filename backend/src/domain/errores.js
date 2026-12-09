@@ -6,6 +6,7 @@ const TipoError = Object.freeze({
   NO_ENCONTRADO: 'NO_ENCONTRADO',
   CONFLICTO: 'CONFLICTO',
   REGLA: 'REGLA',
+  NO_DISPONIBLE: 'NO_DISPONIBLE',
 });
 
 class ErrorDominio extends Error {
@@ -54,7 +55,14 @@ class ErrorRegla extends ErrorDominio {
   }
 }
 
+class ErrorNoDisponible extends ErrorDominio {
+  constructor(codigo, mensaje) {
+    super(codigo, mensaje, TipoError.NO_DISPONIBLE);
+  }
+}
+
 module.exports = {
+  ErrorNoDisponible,
   TipoError,
   ErrorDominio,
   ErrorValidacion,
