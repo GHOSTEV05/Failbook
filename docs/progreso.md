@@ -36,3 +36,10 @@
 - Hecho: `docs/03` actualizado (entornos, variables de producción, migración y semilla, pm2 con una sola instancia, configuración de Nginx con TLS y `client_max_body_size`, cron de respaldo, restauración, APK). Scripts `scripts/respaldo.sh` y `scripts/restaurar.sh` probados contra Docker (restauración verificada en bases temporales: 16/16 reportes, 54/54 usuarios). README con los comandos para levantar todo. `SMTP_USER`/`SMTP_PASSWORD` en `.env.example`.
 - Estado final: backend 190 pruebas + 8 de integración en verde; app 13 pruebas de lógica en verde, bundle de Android y `expo-doctor` correctos.
 - Falta (ver `docs/pendientes.md`): política de datos oficial (P-01), cifrado en reposo (P-02), publicación por Administración y remisión agrupada (P-03), reasignación efectiva (P-04), prueba manual de la app en dispositivo con Node 22 (P-05).
+
+## Después de S8 · Pendientes resueltos
+- P-01: aviso de datos con la información oficial de la Universidad (versión 2.0) y enlace a la política completa.
+- P-02: nombre y correo cifrados en MySQL (AES-256-GCM + huella HMAC para buscar por correo); `npm run migrar` cifra los existentes.
+- P-04: reasignación efectiva de reportes remitidos (API y app).
+- Estado: backend 205 pruebas + 10 de integración; app 14 pruebas, bundle de Android correcto.
+- Falta: despliegue en VPS (en curso), P-05 (APK y prueba en dispositivo), P-06 (confirmar datos de contacto de la política).

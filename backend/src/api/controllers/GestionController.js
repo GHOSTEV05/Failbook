@@ -17,6 +17,10 @@ const esquemaClasificacion = z.object({
 });
 
 const esquemaRemision = z.object({ observaciones: z.string().max(1000, 'La nota admite como máximo 1000 caracteres.').optional().nullable() });
+const esquemaReasignacion = z.object({
+  dependenciaId: z.string({ required_error: 'Elige la dependencia a la que se reasigna.' }).min(1, 'Elige la dependencia a la que se reasigna.'),
+  observaciones: z.string().max(1000, 'La nota admite como máximo 1000 caracteres.').optional().nullable(),
+});
 const esquemaVinculo = z.object({ reportePrincipalId: z.string({ required_error: 'Indica el reporte principal.' }).min(1, 'Indica el reporte principal.') });
 const esquemaEstado = z.object({
   estado: z.enum(Object.keys(EstadoReporte), { errorMap: () => ({ message: 'Indica un estado válido.' }) }),
@@ -60,6 +64,11 @@ function crearGestionController({ clasificacionService, remisionService, sesion 
 
   router.post('/reportes/:id/remitir', p(Permiso.REMITIR), manejar(async (req, res) => {
     res.status(201).json(await remisionService.remitir(req.params.id, req.usuario.id, validar(esquemaRemision, req.body)));
+  }));
+
+  // P-04: reasignar un reporte remitido (sin confirmar) a otra dependencia.
+  router.post('/reportes/:id/reasignar', p(Permiso.REMITIR), manejar(async (req, res) => {
+    res.json(await remisionService.reasignar(req.params.id, req.usuario.id, validar(esquemaReasignacion, req.body)));
   }));
 
   return router;

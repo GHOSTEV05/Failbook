@@ -31,6 +31,25 @@ class RemisionRepositoryMemoria extends IRemisionRepository {
     return true;
   }
 
+  async reasignarConReporte(remision, reporte, dependenciaAnteriorId, antesDeConfirmar = async () => {}) {
+    const actual = this.almacen.reportes.get(reporte.id);
+    const previa = this.almacen.remisiones.get(remision.id);
+    if (!previa || previa.fechaConfirmacion || previa.dependenciaId !== dependenciaAnteriorId) return false;
+    if (!actual || actual.estado !== reporte.estado) return false;
+    if (this.fallarAlGuardar) throw new Error('Fallo simulado de la base de datos');
+    // Como el bloqueo de fila en MySQL: se escribe antes de esperar el aviso y se revierte si este falla.
+    this.almacen.remisiones.set(remision.id, { ...remision });
+    this.almacen.reportes.set(reporte.id, { ...reporte.instantanea(), fechaRegistro: actual.fechaRegistro });
+    try {
+      await antesDeConfirmar();
+    } catch (error) {
+      this.almacen.remisiones.set(remision.id, previa);
+      this.almacen.reportes.set(reporte.id, actual);
+      throw error;
+    }
+    return true;
+  }
+
   async buscarPorId(id) {
     const r = this.almacen.remisiones.get(id);
     return r ? new Remision(r) : null;

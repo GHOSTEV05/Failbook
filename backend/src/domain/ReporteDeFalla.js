@@ -219,6 +219,14 @@ class ReporteDeFalla {
   }
 
   // CUS-12, RF-28.
+  // P-04: cambia la dependencia de un reporte remitido sin cambiar su etapa ni su clasificación.
+  reasignarDependencia(dependenciaId) {
+    if (this.estado !== E.REMITIDO) {
+      throw new ErrorConflicto('REPORTE_NO_REMITIDO', `Solo se reasignan reportes remitidos sin confirmar. Este reporte está «${NOMBRE_ESTADO[this.estado]}».`, { estadoActual: this.estado });
+    }
+    this.dependenciaId = dependenciaId;
+  }
+
   marcarRecibido() {
     return this.#cambiarEstado(E.RECIBIDO);
   }

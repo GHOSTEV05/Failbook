@@ -1,4 +1,4 @@
-const { ErrorConflicto, ErrorPermiso } = require('./errores');
+const { ErrorConflicto, ErrorPermiso, ErrorRegla } = require('./errores');
 
 // CUS-11 y CUS-12. Un reporte se remite a una sola dependencia.
 class Remision {
@@ -45,6 +45,24 @@ class Remision {
     this.fechaConfirmacion = fecha;
     this.confirmadaPorId = usuario.id;
     this.observacionConfirmacion = observacion || null;
+  }
+
+  // P-04 / CUS-12 3a: el Gestor la dirige a otra dependencia mientras no se haya confirmado la recepción.
+  // Empieza un nuevo plazo para confirmar (RF-46). Devuelve la dependencia anterior.
+  reasignar({ dependenciaId, gestorId, fecha, observaciones = null }) {
+    if (this.estaConfirmada()) {
+      throw new ErrorConflicto('RECEPCION_YA_CONFIRMADA', 'La dependencia ya confirmó la recepción de este reporte; no se puede reasignar.', { fechaConfirmacion: this.fechaConfirmacion });
+    }
+    if (this.esDe(dependenciaId)) {
+      throw new ErrorRegla('MISMA_DEPENDENCIA', 'El reporte ya está remitido a esa dependencia. Elige otra.');
+    }
+    const anterior = this.dependenciaId;
+    this.dependenciaId = dependenciaId;
+    this.gestorId = gestorId;
+    this.fecha = fecha;
+    this.observaciones = observaciones;
+    this.alertaSinConfirmarEnviada = false;
+    return anterior;
   }
 
   // RF-46: remisión sin confirmar pasado el plazo y aún sin alerta.

@@ -34,12 +34,17 @@ class ClasificacionService {
   async detalle(reporteId) {
     const reporte = await this.transiciones.cargar(reporteId);
     const base = await this.reporteService.obtenerDetalle(reporteId, null, { incluirOcultos: true });
-    const [autor, historial, duplicados, remision] = await Promise.all([
+    const [autor, historial, duplicados, remision, bitacora] = await Promise.all([
       this.usuarioRepo.buscarPorId(reporte.reportanteId),
       this.bitacora.historialDeEstados(reporteId),
       this.reporteRepo.listarDuplicadosDe(reporteId),
       this.remisionRepo.buscarPorReporte(reporteId),
+      this.bitacora.consultar(reporteId),
     ]);
+    // CUS-12 3a: solicitud de la dependencia actual, posterior a la última remisión o reasignación.
+    const solicitud = remision && !remision.estaConfirmada()
+      ? bitacora.filter((e) => e.accion === 'REASIGNACION_SOLICITADA' && new Date(e.fecha) >= new Date(remision.fecha)).pop()
+      : null;
     const conteos = await this.conteo.contarPorReportes([reporteId, ...duplicados.map((d) => d.id)]);
     const meGustaAgrupados = [...conteos.values()].reduce((s, c) => s + c.meGusta, 0);
     const dependencia = reporte.dependenciaId ? await this.dependenciaRepo.buscarPorId(reporte.dependenciaId) : null;
@@ -53,6 +58,7 @@ class ClasificacionService {
       duplicados: duplicados.map((d) => ({ id: d.id, titulo: d.titulo(), estado: d.estado, fechaRegistro: d.fechaRegistro })),
       meGustaAgrupados,
       remision: remision ? { id: remision.id, fecha: remision.fecha, observaciones: remision.observaciones, fechaConfirmacion: remision.fechaConfirmacion } : null,
+      solicitudReasignacion: solicitud ? { motivo: solicitud.detalle, fecha: solicitud.fecha } : null,
       historial,
     };
   }

@@ -54,6 +54,21 @@ class RemisionRepositoryMySQL extends IRemisionRepository {
     });
   }
 
+  async reasignarConReporte(remision, reporte, dependenciaAnteriorId, antesDeConfirmar = async () => {}) {
+    return this.db.enTransaccion(async (cx) => {
+      const r = await this.db.consultar(
+        `UPDATE remision SET dependencia_id = ?, gestor_id = ?, fecha = ?, observaciones = ?, alerta_sin_confirmar_enviada = 0
+         WHERE id = ? AND dependencia_id = ? AND fecha_confirmacion IS NULL`,
+        [remision.dependenciaId, remision.gestorId, remision.fecha, remision.observaciones, remision.id, dependenciaAnteriorId],
+        cx,
+      );
+      if (r.affectedRows !== 1) return false;
+      if (!(await this.reporteRepo.actualizar(reporte, reporte.estado, cx))) throw new Error('El estado del reporte cambió durante la reasignación');
+      await antesDeConfirmar();
+      return true;
+    });
+  }
+
   async buscarPorId(id) {
     const filas = await this.db.consultar(`SELECT ${COLUMNAS} FROM remision rm WHERE rm.id = ?`, [id]);
     return filas.length ? aDominio(filas[0]) : null;

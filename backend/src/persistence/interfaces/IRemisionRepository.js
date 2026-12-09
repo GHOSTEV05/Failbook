@@ -10,6 +10,12 @@ class IRemisionRepository {
   /** CUS-12: registra la confirmación y actualiza el reporte en una transacción. @returns {Promise<boolean>} */
   async confirmarConReporte(remision, reporte, estadoEsperado) { noImplementado(remision, reporte, estadoEsperado); }
 
+  /**
+   * P-04: cambia la dependencia de una remisión sin confirmar y la del reporte en una transacción. Solo aplica si la
+   * remisión sigue siendo de `dependenciaAnteriorId`; `antesDeConfirmar` avisa a la nueva dependencia. @returns {Promise<boolean>}
+   */
+  async reasignarConReporte(remision, reporte, dependenciaAnteriorId, antesDeConfirmar) { noImplementado(remision, reporte, dependenciaAnteriorId, antesDeConfirmar); }
+
   async buscarPorId(id) { noImplementado(id); }
 
   async buscarPorReporte(reporteId) { noImplementado(reporteId); }

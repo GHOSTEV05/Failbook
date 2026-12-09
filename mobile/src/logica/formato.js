@@ -45,6 +45,7 @@ function accionesGestor(reporte) {
     case 'EN_REVISION': return reporte.posibleDuplicadoDe ? ['validar', 'vincular-duplicado', 'descartar'] : ['validar', 'descartar'];
     case 'VALIDADO': return ['clasificar'];
     case 'CLASIFICADO': return ['remitir', 'clasificar'];
+    case 'REMITIDO': return reporte.remision && !reporte.remision.fechaConfirmacion ? ['reasignar'] : [];
     default: return [];
   }
 }

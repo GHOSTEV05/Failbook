@@ -38,7 +38,9 @@ test('acciones del Gestor según la etapa', () => {
   assert.deepStrictEqual(accionesGestor({ estado: 'EN_REVISION', posibleDuplicadoDe: 'x' }), ['validar', 'vincular-duplicado', 'descartar']);
   assert.deepStrictEqual(accionesGestor({ estado: 'VALIDADO' }), ['clasificar']);
   assert.deepStrictEqual(accionesGestor({ estado: 'CLASIFICADO' }), ['remitir', 'clasificar']);
-  assert.deepStrictEqual(accionesGestor({ estado: 'REMITIDO' }), []);
+  assert.deepStrictEqual(accionesGestor({ estado: 'REMITIDO', remision: { fechaConfirmacion: null } }), ['reasignar']);
+  assert.deepStrictEqual(accionesGestor({ estado: 'REMITIDO', remision: { fechaConfirmacion: '2026-12-01' } }), []);
+  assert.deepStrictEqual(accionesGestor({ estado: 'RECIBIDO' }), []);
 });
 
 test('formatos de estado y fecha', () => {

@@ -49,7 +49,7 @@ class RemisionService {
   }
 
   // CUS-11 4e: si el envío a la dependencia falla, la transacción se revierte y el reporte sigue «Clasificado».
-  async enviarADependencia(dependencia, reporte, nota) {
+  async enviarADependencia(dependencia, reporte, nota, fallo = 'No pudimos enviar el reporte a la dependencia. El reporte sigue «Clasificado»; inténtalo de nuevo.') {
     const cuerpo = [
       `Se remitió a ${dependencia.nombre} un reporte de falla de infraestructura.`,
       '',
@@ -63,7 +63,7 @@ class RemisionService {
     try {
       await this.correo.enviar(dependencia.correoInstitucional, `FailBook: reporte remitido (prioridad ${reporte.prioridad})`, cuerpo);
     } catch {
-      throw new ErrorNoDisponible('ENVIO_A_DEPENDENCIA_FALLIDO', 'No pudimos enviar el reporte a la dependencia. El reporte sigue «Clasificado»; inténtalo de nuevo.');
+      throw new ErrorNoDisponible('ENVIO_A_DEPENDENCIA_FALLIDO', fallo);
     }
   }
 
@@ -108,6 +108,51 @@ class RemisionService {
       mensaje: `La dependencia indica que el reporte «${reporte.titulo()}» no le corresponde: ${texto}`,
     });
     return { mensaje: 'Registramos tu solicitud y avisamos al Gestor de reportes.' };
+  }
+
+  // P-04: reasignación efectiva. La remisión pasa a otra dependencia (con correo, en la misma transacción) y el
+  // reporte sigue «Remitido»; la dependencia anterior deja de verlo y se le avisa.
+  async reasignar(reporteId, gestorId, { dependenciaId, observaciones = null }) {
+    const reporte = await this.transiciones.cargar(reporteId);
+    const remision = await this.remisionRepo.buscarPorReporte(reporteId);
+    if (!remision) {
+      throw new ErrorConflicto('REPORTE_NO_REMITIDO', 'Este reporte todavía no se ha remitido. Remítelo primero.', { estadoActual: reporte.estado });
+    }
+    const destino = await this.dependenciaRepo.buscarPorId(dependenciaId);
+    if (!destino) throw new ErrorNoEncontrado('DEPENDENCIA_NO_ENCONTRADA', 'No encontramos la dependencia elegida.');
+    if (!destino.tieneContacto()) {
+      throw new ErrorRegla('DEPENDENCIA_SIN_CONTACTO', 'La dependencia elegida no tiene un contacto institucional registrado.');
+    }
+    const nota = observaciones ? this.sanitizador.sanear(observaciones) || null : null;
+    const anteriorId = remision.reasignar({ dependenciaId: destino.id, gestorId, fecha: this.reloj(), observaciones: nota });
+    reporte.reasignarDependencia(destino.id);
+
+    const hecha = await this.remisionRepo.reasignarConReporte(remision, reporte, anteriorId, () => this.enviarADependencia(
+      destino, reporte, nota, 'No pudimos avisar a la nueva dependencia. La remisión no cambió; inténtalo de nuevo.',
+    ));
+    if (!hecha) {
+      const actual = await this.remisionRepo.buscarPorId(remision.id);
+      if (actual && actual.estaConfirmada()) throw new ErrorConflicto('RECEPCION_YA_CONFIRMADA', 'La dependencia ya confirmó la recepción de este reporte; no se puede reasignar.');
+      throw new ErrorConflicto('REMISION_MODIFICADA', 'Otra persona modificó esta remisión. Actualiza y vuelve a intentarlo.');
+    }
+
+    const anterior = await this.dependenciaRepo.buscarPorId(anteriorId);
+    await this.bitacora.registrar({
+      idReporte: reporteId, idUsuario: gestorId, accion: 'REPORTE_REASIGNADO', estadoAnterior: reporte.estado, estadoNuevo: reporte.estado,
+      detalle: `De ${anterior ? anterior.nombre : anteriorId} a ${destino.nombre}`,
+    });
+    await this.avisar(() => this.notificaciones.notificarDependencia({
+      dependenciaId: destino.id, reporteId, tipo: TipoNotificacion.CAMBIO_ESTADO,
+      mensaje: `Se reasignó a tu dependencia el reporte «${reporte.titulo()}» con prioridad ${reporte.prioridad}.`,
+    }));
+    await this.avisar(() => this.notificaciones.notificarDependencia({
+      dependenciaId: anteriorId, reporteId, tipo: TipoNotificacion.CAMBIO_ESTADO,
+      mensaje: `El reporte «${reporte.titulo()}» se reasignó a ${destino.nombre} y ya no está a cargo de tu dependencia.`,
+    }));
+    return {
+      remisionId: remision.id, reporteId, estado: reporte.estado, fecha: remision.fecha,
+      dependencia: { id: destino.id, nombre: destino.nombre }, dependenciaAnterior: anterior ? { id: anterior.id, nombre: anterior.nombre } : null,
+    };
   }
 
   // CUS-13: el Gestor ve todas las remisiones; la Dependencia solo las suyas.

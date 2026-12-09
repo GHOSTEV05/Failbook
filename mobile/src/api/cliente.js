@@ -69,6 +69,7 @@ function crearCliente({ baseUrl, obtenerToken = () => null, alCaducarSesion = ()
     // Catálogos
     ubicaciones: () => get('/catalogos/ubicaciones'),
     tiposFalla: () => get('/catalogos/tipos-falla'),
+    dependencias: () => get('/catalogos/dependencias'),
     // Reportes (CUS-01 a 05)
     reportes: (pagina = 1, estado) => get('/reportes', { pagina, estado }),
     reporte: (reporteId) => get(`/reportes/${id(reporteId)}`),

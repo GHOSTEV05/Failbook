@@ -11,6 +11,7 @@ const TITULOS = {
   descartar: 'Descartar',
   clasificar: 'Clasificar',
   remitir: 'Remitir a la dependencia',
+  reasignar: 'Reasignar a otra dependencia',
 };
 
 // Detalle para el Gestor (CUS-08 a 11): datos de contacto, historial y acciones según la etapa.
@@ -18,6 +19,7 @@ export default function GestionDetalle({ id }) {
   const { api, ir } = useApp();
   const [r, setR] = useState(null);
   const [tipos, setTipos] = useState([]);
+  const [dependencias, setDependencias] = useState([]);
   const [accion, setAccion] = useState(null);
   const [form, setForm] = useState({});
   const [error, setError] = useState(null);
@@ -27,9 +29,10 @@ export default function GestionDetalle({ id }) {
   const cargar = useCallback(async () => {
     setError(null);
     try {
-      const [detalle, catalogo] = await Promise.all([api.detalleGestion(id), api.tiposFalla()]);
+      const [detalle, catalogo, deps] = await Promise.all([api.detalleGestion(id), api.tiposFalla(), api.dependencias()]);
       setR(detalle);
       setTipos(catalogo);
+      setDependencias(deps);
     } catch (err) {
       setError(err.message);
     }
@@ -49,6 +52,7 @@ export default function GestionDetalle({ id }) {
       case 'descartar': return { motivo: form.motivo, observacion: form.observacion || null, ocultar: Boolean(form.ocultar) };
       case 'clasificar': return { tipoFallaId: form.tipoFallaId, prioridad: form.prioridad };
       case 'remitir': return { observaciones: form.observaciones || null };
+      case 'reasignar': return { dependenciaId: form.dependenciaId, observaciones: form.observaciones || null };
       case 'vincular-duplicado': return { reportePrincipalId: r.posibleDuplicadoDe };
       default: return {};
     }
@@ -73,7 +77,7 @@ export default function GestionDetalle({ id }) {
   if (!r) return error ? <View style={e.contenido}><Aviso texto={error} /><Boton titulo="Reintentar" variante="secundario" alPresionar={cargar} /></View> : <Cargando />;
   const acciones = accionesGestor(r);
   const listo = accion !== 'descartar' || form.motivo;
-  const listoClasificar = accion !== 'clasificar' || (form.tipoFallaId && form.prioridad);
+  const listoClasificar = (accion !== 'clasificar' || (form.tipoFallaId && form.prioridad)) && (accion !== 'reasignar' || form.dependenciaId);
 
   return (
     <ScrollView contentContainerStyle={e.contenido} keyboardShouldPersistTaps="handled">
@@ -101,6 +105,9 @@ export default function GestionDetalle({ id }) {
       </Tarjeta>
       {r.posibleDuplicadoDe ? <Boton titulo="Ver el reporte original" variante="secundario" alPresionar={() => ir('GestionDetalle', { id: r.posibleDuplicadoDe })} /> : null}
 
+      {r.solicitudReasignacion ? (
+        <Aviso tipo="info" texto={`La dependencia pidió reasignar este reporte (${fechaCorta(r.solicitudReasignacion.fecha)}): ${r.solicitudReasignacion.motivo}`} />
+      ) : null}
       <Aviso texto={exito} tipo="exito" />
       <Aviso texto={error} />
 
@@ -128,6 +135,17 @@ export default function GestionDetalle({ id }) {
               <Text style={e.etiqueta}>Prioridad</Text>
               <Opciones valor={form.prioridad} alCambiar={(prioridad) => setForm((f) => ({ ...f, prioridad }))} opciones={Object.entries(PRIORIDADES).map(([valor, etiqueta]) => ({ valor, etiqueta }))} />
               <Text style={[e.tenue, { marginBottom: 8 }]}>La dependencia se asigna según la categoría.</Text>
+            </>
+          ) : null}
+          {accion === 'reasignar' ? (
+            <>
+              <Text style={e.etiqueta}>Nueva dependencia</Text>
+              <Opciones
+                valor={form.dependenciaId}
+                alCambiar={(dependenciaId) => setForm((f) => ({ ...f, dependenciaId }))}
+                opciones={dependencias.filter((d) => !r.dependencia || d.id !== r.dependencia.id).map((d) => ({ valor: d.id, etiqueta: d.nombre }))}
+              />
+              <Campo etiqueta="Nota para la nueva dependencia (opcional)" value={form.observaciones || ''} onChangeText={(observaciones) => setForm((f) => ({ ...f, observaciones }))} multiline maxLength={1000} />
             </>
           ) : null}
           {accion === 'remitir' ? (
