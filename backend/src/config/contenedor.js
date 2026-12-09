@@ -1,21 +1,40 @@
 // Único lugar donde se crean las implementaciones concretas y se inyectan por constructor.
 const { cargarConfig } = require('./entorno');
+// Infraestructura real
 const { ConexionMySQL } = require('../persistence/mysql/conexion');
 const { ConexionMongo } = require('../persistence/mongo/conexion');
 const { ProveedorAutenticacionJWT } = require('../persistence/adapters/ProveedorAutenticacionJWT');
 const { ServicioCorreoSMTP } = require('../persistence/adapters/ServicioCorreoSMTP');
+const { AlmacenamientoArchivosDisco } = require('../persistence/adapters/AlmacenamientoArchivosDisco');
+const { ProcesadorImagenesSharp } = require('../persistence/adapters/ProcesadorImagenesSharp');
 const { UsuarioRepositoryMySQL } = require('../persistence/mysql/UsuarioRepositoryMySQL');
 const { AutorizacionDatosRepositoryMySQL } = require('../persistence/mysql/AutorizacionDatosRepositoryMySQL');
+const { ReporteRepositoryMySQL } = require('../persistence/mysql/ReporteRepositoryMySQL');
+const { UbicacionRepositoryMySQL, DependenciaRepositoryMySQL, TipoFallaRepositoryMySQL } = require('../persistence/mysql/CatalogoRepositoriesMySQL');
+const { ComplementoRepositoryMySQL, ReaccionRepositoryMySQL } = require('../persistence/mysql/ParticipacionRepositoriesMySQL');
 const { BitacoraRepositoryMongo } = require('../persistence/mongo/BitacoraRepositoryMongo');
+// Infraestructura en memoria (pruebas)
 const { UsuarioRepositoryMemoria } = require('../persistence/memoria/UsuarioRepositoryMemoria');
 const { AutorizacionDatosRepositoryMemoria } = require('../persistence/memoria/AutorizacionDatosRepositoryMemoria');
 const { BitacoraRepositoryMemoria } = require('../persistence/memoria/BitacoraRepositoryMemoria');
 const { ServicioCorreoMemoria } = require('../persistence/memoria/ServicioCorreoMemoria');
+const { ReporteRepositoryMemoria } = require('../persistence/memoria/ReporteRepositoryMemoria');
+const { UbicacionRepositoryMemoria, DependenciaRepositoryMemoria, TipoFallaRepositoryMemoria } = require('../persistence/memoria/CatalogoRepositoriesMemoria');
+const { ComplementoRepositoryMemoria, ReaccionRepositoryMemoria } = require('../persistence/memoria/ParticipacionRepositoriesMemoria');
+const { AlmacenamientoArchivosMemoria } = require('../persistence/memoria/AlmacenamientoArchivosMemoria');
+// Aplicación
 const { SanitizadorEntradas } = require('../application/validators/SanitizadorEntradas');
 const { PoliticaCredencial } = require('../application/validators/PoliticaCredencial');
+const { ValidadorCamposObligatorios } = require('../application/validators/ValidadorCamposObligatorios');
+const { ValidadorUbicacion } = require('../application/validators/ValidadorUbicacion');
+const { ValidadorEvidencias } = require('../application/validators/ValidadorEvidencias');
+const { DetectorDuplicadosPorUbicacion } = require('../application/strategies/DetectorDuplicadosPorUbicacion');
 const { AuthService } = require('../application/services/AuthService');
 const { CuentaService } = require('../application/services/CuentaService');
 const { BitacoraService } = require('../application/services/BitacoraService');
+const { CatalogoService } = require('../application/services/CatalogoService');
+const { ConsultaParticipacion } = require('../application/services/ConsultaParticipacion');
+const { ReporteService } = require('../application/services/ReporteService');
 
 function crearInfraestructuraReal(config) {
   const mysql = new ConexionMySQL(config.mysql);
@@ -24,11 +43,20 @@ function crearInfraestructuraReal(config) {
     repos: {
       usuarioRepo: new UsuarioRepositoryMySQL(mysql),
       autorizacionDatosRepo: new AutorizacionDatosRepositoryMySQL(mysql),
+      reporteRepo: new ReporteRepositoryMySQL(mysql),
+      ubicacionRepo: new UbicacionRepositoryMySQL(mysql),
+      dependenciaRepo: new DependenciaRepositoryMySQL(mysql),
+      tipoFallaRepo: new TipoFallaRepositoryMySQL(mysql),
+      complementoRepo: new ComplementoRepositoryMySQL(mysql),
+      reaccionRepo: new ReaccionRepositoryMySQL(mysql),
       bitacoraRepo: new BitacoraRepositoryMongo(mongo),
     },
     adaptadores: {
       servicioCorreo: new ServicioCorreoSMTP(config.smtp),
+      almacenamiento: new AlmacenamientoArchivosDisco({ directorio: config.directorioSubidas, urlPublica: config.urlPublica }),
+      procesadorImagenes: new ProcesadorImagenesSharp(),
     },
+    conexiones: { mysql, mongo },
     cerrar: async () => {
       await mysql.cerrar();
       await mongo.cerrar();
@@ -38,15 +66,24 @@ function crearInfraestructuraReal(config) {
 
 function crearInfraestructuraMemoria() {
   const almacen = {};
+  const dependenciaRepo = new DependenciaRepositoryMemoria();
   return {
     almacen,
     repos: {
       usuarioRepo: new UsuarioRepositoryMemoria(almacen),
       autorizacionDatosRepo: new AutorizacionDatosRepositoryMemoria(almacen),
+      reporteRepo: new ReporteRepositoryMemoria(almacen),
+      ubicacionRepo: new UbicacionRepositoryMemoria(),
+      dependenciaRepo,
+      tipoFallaRepo: new TipoFallaRepositoryMemoria(dependenciaRepo),
+      complementoRepo: new ComplementoRepositoryMemoria(almacen),
+      reaccionRepo: new ReaccionRepositoryMemoria(almacen),
       bitacoraRepo: new BitacoraRepositoryMemoria(almacen),
     },
     adaptadores: {
       servicioCorreo: new ServicioCorreoMemoria(),
+      almacenamiento: new AlmacenamientoArchivosMemoria(),
+      procesadorImagenes: new ProcesadorImagenesSharp(),
     },
     cerrar: async () => {},
   };
@@ -72,21 +109,39 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     config,
     reloj,
   });
-  const cuentaService = new CuentaService({
-    usuarioRepo: repos.usuarioRepo,
-    proveedorAutenticacion,
+  const cuentaService = new CuentaService({ usuarioRepo: repos.usuarioRepo, proveedorAutenticacion, bitacoraService, sanitizador, politicaCredencial });
+  const catalogoService = new CatalogoService(repos);
+  const consultaParticipacion = new ConsultaParticipacion(repos);
+
+  // RF-04, RF-05, RNF-14: agregar un validador es agregar una clase a esta lista.
+  const validadoresReporte = [
+    new ValidadorCamposObligatorios(),
+    new ValidadorUbicacion({ ubicacionRepo: repos.ubicacionRepo }),
+    new ValidadorEvidencias({ tamanoMaximoBytes: config.maxTamanoEvidenciaBytes, cantidadMaxima: config.maxEvidencias }),
+  ];
+  const reporteService = new ReporteService({
+    validadores: validadoresReporte,
+    detectorDuplicados: new DetectorDuplicadosPorUbicacion({ reporteRepo: repos.reporteRepo, limite: config.maxDuplicadosMostrados }),
+    reporteRepo: repos.reporteRepo,
+    ubicacionRepo: repos.ubicacionRepo,
+    tipoFallaRepo: repos.tipoFallaRepo,
+    conteoParticipacion: consultaParticipacion,
+    almacenamiento: adaptadores.almacenamiento,
+    procesadorImagenes: adaptadores.procesadorImagenes,
     bitacoraService,
     sanitizador,
-    politicaCredencial,
+    config,
+    reloj,
   });
 
   return {
     config,
     almacen: infra.almacen,
+    conexiones: infra.conexiones,
     repos,
     adaptadores,
     proveedorAutenticacion,
-    servicios: { authService, cuentaService, bitacoraService },
+    servicios: { authService, cuentaService, bitacoraService, catalogoService, reporteService, consultaParticipacion },
     cerrar: infra.cerrar,
   };
 }

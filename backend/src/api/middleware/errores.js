@@ -12,8 +12,8 @@ const ESTADO_POR_TIPO = {
 
 const MENSAJES_MULTER = {
   LIMIT_FILE_SIZE: 'Una de las imágenes supera el tamaño permitido. Elige una imagen más liviana.',
-  LIMIT_FILE_COUNT: 'Adjuntaste demasiadas imágenes. Quita alguna e inténtalo de nuevo.',
-  LIMIT_UNEXPECTED_FILE: 'Adjuntaste demasiadas imágenes o en un campo no válido. Usa el campo «evidencias».',
+  LIMIT_FILE_COUNT: 'El reporte admite como máximo 3 imágenes. Quita alguna e inténtalo de nuevo.',
+  LIMIT_UNEXPECTED_FILE: 'El reporte admite como máximo 3 imágenes en el campo «evidencias». Quita alguna e inténtalo de nuevo.',
 };
 
 function responderError(res, estado, codigo, mensaje, detalles) {

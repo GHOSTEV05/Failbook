@@ -8,7 +8,8 @@
     "start": "node src/server.js",
     "test": "jest --runInBand",
     "test:integracion": "jest --runInBand --testPathIgnorePatterns=/node_modules/ --testPathPattern=tests/integracion",
-    "semilla": "node src/scripts/semilla.js"
+    "semilla": "node src/scripts/semilla.js",
+    "migrar": "node src/scripts/migrar.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

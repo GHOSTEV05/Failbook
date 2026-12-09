@@ -26,3 +26,18 @@ Decisiones tomadas por vacíos o contradicciones entre documentos. Orden de prio
 | D-15 | Las cuentas del Gestor (`gestor@…`) y de cada Dependencia (correo de `dependencia_receptora`) se crean con `npm run semilla`, contraseña inicial `SEMILLA_PASSWORD` (por defecto `Cambiar1234`). | RNF-11: esas cuentas las provee la Universidad; no se registran desde la app. |
 | D-16 | En la bitácora de cuentas se registra la acción y los **nombres** de los campos cambiados, nunca sus valores. Las entradas de cuenta tienen `idReporte = null`. | RNF-13 sin exponer datos personales. |
 | D-17 | Se añadió el tipo de error `NO_DISPONIBLE` (503) para fallos de servicios externos (correo). | docs/06 no define un código para ese caso. |
+
+## S2 · Publicar reporte (CUS-01, 02, 03)
+| # | Decisión | Motivo |
+|---|---|---|
+| D-18 | Formatos de evidencia: **solo JPEG y PNG**, verificados por los bytes iniciales del archivo. | CUS-02 (prevalece) dice JPEG o PNG; docs/05 §6 incluía WebP. |
+| D-19 | El servidor acepta archivos de hasta 20 MB en la subida (límite de CUS-02 antes de comprimir), pero **rechaza toda evidencia que pese más de `MAX_TAMANO_EVIDENCIA_BYTES` (1,5 MB)**; la compresión la hace la app antes de enviar (RNF-04). Tras quitar metadatos con sharp se vuelve a comprobar el tamaño. | CUS-02 asigna la compresión al dispositivo y la revalidación al servidor. |
+| D-20 | `POST /reportes` revisa posibles duplicados si no se envía `idDuplicadoDe`: si los hay, responde **409 `POSIBLE_DUPLICADO`** con la lista (`error.relacionados`) y no registra. Para mantener el reporte, la app lo reenvía con `idDuplicadoDe` (el relacionado más reciente). `POST /reportes/verificar-duplicado` devuelve `{hayRelacionados, relacionados[]}`. | CUS-01 paso 7 y CUS-03: el sistema comprueba al confirmar el envío y el Reportante decide; "al volver a confirmar se comprueba otra vez". |
+| D-21 | Criterio de "aparentemente relacionado": misma ubicación, estado distinto de DESCARTADO y no oculto; máximo 5, del más reciente al más antiguo (`MAX_DUPLICADOS_MOSTRADOS`). | CUS-03 propone mismo espacio y estados Registrado/Remitido/Recibido, escritos para el modelo de 4 estados; con 7 estados se excluye solo DESCARTADO. |
+| D-22 | El vínculo de duplicado es **uno solo** (`reporte_principal_id`), al reporte que indique la app. | El esquema tiene una sola columna; CUS-03 habla de "los reportes mostrados". |
+| D-23 | Reenviar con la misma `claveEnvio` devuelve 200 con la constancia original (`creado: false`); si la clave pertenece a otro usuario responde 409. Las carreras se resuelven con el índice único de `clave_envio`. | CUS-01 EX-04 (idempotencia). |
+| D-24 | La BD guarda la **ruta relativa** de la evidencia (`evidencias/<uuid>.jpg`) en `url_archivo`; la URL pública se arma al responder (`URL_PUBLICA/archivos/...`). | Permite cambiar de dominio sin migrar datos. |
+| D-25 | Si falla el guardado del reporte se borran los archivos ya subidos (no quedan evidencias huérfanas); el reporte y sus evidencias se insertan en una sola transacción. | CUS-01 EX-05 (atomicidad). |
+| D-26 | Se acepta un campo opcional `bloque` para comprobar que el espacio pertenece al bloque elegido (RF-05, EX-02). | La API usa `ubicacionId`, que ya identifica bloque y espacio. |
+| D-27 | Columnas nuevas (`database/02-ajustes.sql`, aplicado con `npm run migrar`): `reporte.observacion_descarte`, `reporte.oculto`, `reporte.dependencia_id`, índice por `fecha_registro` y `remision.observacion_confirmacion`. | CUS-09 (observación, ocultar), CUS-10 (dependencia), CUS-12 (observación). |
+| D-28 | Los comentarios públicos no muestran el nombre ni el correo de su autor; solo `esPropio`. | RNF-16, opción más simple y segura. |
