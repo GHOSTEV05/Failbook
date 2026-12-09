@@ -11,3 +11,7 @@
 ## S2 · Catálogos y publicar reporte
 - Hecho: catálogos (ubicaciones por bloque, tipos de falla con dependencia, dependencias); `ReporteDeFalla` con la máquina completa de 7 estados; publicación con 0 a 3 evidencias JPEG/PNG validadas por contenido y sin metadatos (sharp), validadores intercambiables, detección de posible duplicado (409 + decisión), idempotencia por `claveEnvio`, atomicidad con limpieza de archivos, constancia y bitácora. Migración `npm run migrar`. 106 pruebas + 4 de integración en verde.
 - Falta: S3 (consulta) y los pasos siguientes.
+
+## S3 · Consulta
+- Hecho: listado paginado (20 por defecto, máximo 50) del más reciente al más antiguo, filtro por estado, conteo de «me gusta»/«no me gusta» y comentarios sin revelar autores, detalle con evidencias, comentarios y reacción propia, 404 para inexistentes u ocultos. 117 pruebas + 5 de integración en verde.
+- Falta: S5 (gestión), S4, S6, S7, S8.

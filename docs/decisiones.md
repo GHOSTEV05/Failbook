@@ -41,3 +41,10 @@ Decisiones tomadas por vacíos o contradicciones entre documentos. Orden de prio
 | D-26 | Se acepta un campo opcional `bloque` para comprobar que el espacio pertenece al bloque elegido (RF-05, EX-02). | La API usa `ubicacionId`, que ya identifica bloque y espacio. |
 | D-27 | Columnas nuevas (`database/02-ajustes.sql`, aplicado con `npm run migrar`): `reporte.observacion_descarte`, `reporte.oculto`, `reporte.dependencia_id`, índice por `fecha_registro` y `remision.observacion_confirmacion`. | CUS-09 (observación, ocultar), CUS-10 (dependencia), CUS-12 (observación). |
 | D-28 | Los comentarios públicos no muestran el nombre ni el correo de su autor; solo `esPropio`. | RNF-16, opción más simple y segura. |
+
+## S3 · Consulta (CUS-04, 05)
+| # | Decisión | Motivo |
+|---|---|---|
+| D-29 | El listado general lo consultan Reportante y Gestor (permiso `CONSULTAR_REPORTES`); la Dependencia solo ve lo remitido a ella (`/remisiones`). | RD05 y RNF-11. |
+| D-30 | Respuesta del listado: `{elementos, pagina, tamano, total, mensaje}`; cada elemento trae título derivado, ubicación, estado, evidencias (URL), conteo de reacciones y de comentarios, y `esPropio`. El detalle agrega `comentarios`, `miReaccion` y `motivoDescarte`. | CUS-04, CUS-05, RF-33, docs/05 §9. |
+| D-31 | Los reportes ocultos (CUS-09 3b) no aparecen en el listado ni en el detalle públicos (404). | CUS-09 y CUS-17 7g. |
