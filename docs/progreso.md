@@ -31,3 +31,8 @@
 ## S7 · App móvil
 - Hecho: app Expo (JavaScript, solo Android) en `mobile/` con URL del backend por `EXPO_PUBLIC_API_URL`. Pantallas: ingreso y registro con política de datos; feed paginado; publicar reporte con hasta 3 fotos comprimidas y manejo de posible duplicado; detalle con reacciones y comentarios; novedades y alertas con detalle; gestión del Gestor (colas y acciones de CUS-08 a 11); remitidos con confirmación de recepción y solicitud de reasignación para la Dependencia. Sesión solo en memoria. 13 pruebas de lógica en verde, bundle de Android generado, `expo-doctor` 18/18, contrato verificado contra el backend real.
 - Falta: prueba manual en dispositivo con Node 22 (P-05) y S8 (despliegue y cierre).
+
+## S8 · Despliegue y cierre
+- Hecho: `docs/03` actualizado (entornos, variables de producción, migración y semilla, pm2 con una sola instancia, configuración de Nginx con TLS y `client_max_body_size`, cron de respaldo, restauración, APK). Scripts `scripts/respaldo.sh` y `scripts/restaurar.sh` probados contra Docker (restauración verificada en bases temporales: 16/16 reportes, 54/54 usuarios). README con los comandos para levantar todo. `SMTP_USER`/`SMTP_PASSWORD` en `.env.example`.
+- Estado final: backend 190 pruebas + 8 de integración en verde; app 13 pruebas de lógica en verde, bundle de Android y `expo-doctor` correctos.
+- Falta (ver `docs/pendientes.md`): política de datos oficial (P-01), cifrado en reposo (P-02), publicación por Administración y remisión agrupada (P-03), reasignación efectiva (P-04), prueba manual de la app en dispositivo con Node 22 (P-05).
