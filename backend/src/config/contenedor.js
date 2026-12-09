@@ -43,6 +43,8 @@ const { NotificacionService } = require('../application/services/NotificacionSer
 const { TransicionesReporte } = require('../application/services/TransicionesReporte');
 const { ClasificacionService } = require('../application/services/ClasificacionService');
 const { RemisionService } = require('../application/services/RemisionService');
+const { ComplementoService } = require('../application/services/ComplementoService');
+const { ReaccionService } = require('../application/services/ReaccionService');
 
 // Solo se registra el mensaje y la pila del error, nunca datos de usuarios.
 const registrarError = (error) => {
@@ -176,6 +178,10 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     registrarError,
   });
 
+  const participacion = { ...repos, consultaParticipacion, bitacoraService, notificacionService, sanitizador, transiciones, config, reloj, registrarError };
+  const complementoService = new ComplementoService(participacion);
+  const reaccionService = new ReaccionService(participacion);
+
   return {
     config,
     almacen: infra.almacen,
@@ -185,7 +191,7 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     proveedorAutenticacion,
     servicios: {
       authService, cuentaService, bitacoraService, catalogoService, reporteService, consultaParticipacion,
-      notificacionService, clasificacionService, remisionService,
+      notificacionService, clasificacionService, remisionService, complementoService, reaccionService,
     },
     cerrar: infra.cerrar,
   };

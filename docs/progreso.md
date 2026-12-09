@@ -19,3 +19,7 @@
 ## S5 · Gestión
 - Hecho: cola de revisión, envío manual a revisión (RF-44), validar, descartar con motivo/observación/ocultar, vincular duplicado con suma de apoyos, clasificar con dependencia derivada (o cambiada) y reclasificación, remitir en una transacción con correo a la dependencia, confirmar recepción, solicitar reasignación, consulta de remitidos con filtros y control por dependencia, detalle con historial. Bloqueo optimista (409), bitácora y novedad al Reportante en cada cambio. 155 pruebas + 6 de integración en verde.
 - Falta: S4 (participación), S6 (consulta de notificaciones, alertas, job), S7, S8.
+
+## S4 · Participación
+- Hecho: comentar (saneado, no vacío, máx. 1000, sin tocar el reporte original), listar comentarios, reaccionar con «me gusta»/«no me gusta» (una por usuario, cambiar o retirar), conteos, paso automático a EN_REVISION al alcanzar `UMBRAL_ME_GUSTA` (RF-34), bitácora de cada aporte y novedades al autor (nuevo comentario y nivel de respaldo). 170 pruebas + 7 de integración en verde.
+- Falta: S6 (consulta de notificaciones, alertas de alta participación, job de remisiones sin confirmar), S7 (app), S8 (despliegue).
