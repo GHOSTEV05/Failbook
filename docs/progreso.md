@@ -27,3 +27,7 @@
 ## S6 · Notificaciones
 - Hecho: bandeja propia con filtros (tipo, reporte, solo no atendidas), indicador de no atendidas, abrir novedad (la marca atendida y muestra historial, participación y motivo de descarte), marcar una o todas, 404 para ajenas, aviso de reporte no disponible. Alertas de alta participación (CUS-18) con criterio intercambiable, una por nivel, a Gestores y a la dependencia solo si está remitido, sin alertas para descartados u ocultos, aviso de dependencia sin contacto. Tarea horaria `node-cron` para remisiones sin confirmar (RF-46) y reintento de alertas. 190 pruebas + 8 de integración en verde.
 - Falta: S7 (app móvil) y S8 (despliegue y cierre).
+
+## S7 · App móvil
+- Hecho: app Expo (JavaScript, solo Android) en `mobile/` con URL del backend por `EXPO_PUBLIC_API_URL`. Pantallas: ingreso y registro con política de datos; feed paginado; publicar reporte con hasta 3 fotos comprimidas y manejo de posible duplicado; detalle con reacciones y comentarios; novedades y alertas con detalle; gestión del Gestor (colas y acciones de CUS-08 a 11); remitidos con confirmación de recepción y solicitud de reasignación para la Dependencia. Sesión solo en memoria. 13 pruebas de lógica en verde, bundle de Android generado, `expo-doctor` 18/18, contrato verificado contra el backend real.
+- Falta: prueba manual en dispositivo con Node 22 (P-05) y S8 (despliegue y cierre).
