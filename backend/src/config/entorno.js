@@ -1,5 +1,9 @@
 require('dotenv').config();
 const fs = require('fs');
+const crypto = require('crypto');
+
+// Solo para desarrollo y pruebas: en producción DATOS_CLAVE_CIFRADO es obligatoria (RNF-12).
+const CLAVE_DESARROLLO = crypto.createHash('sha256').update('failbook-clave-solo-desarrollo').digest('base64');
 const politicaDatos = require('./politicaDatos');
 
 const booleano = (valor, defecto) => (valor === undefined || valor === '' ? defecto : valor === 'true');
@@ -34,6 +38,7 @@ function cargarConfig(env = process.env) {
       // omisión fuera de producción (MySQL local en Docker); en producción usar MYSQL_SSL.
       allowPublicKeyRetrieval: booleano(env.MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL, (env.NODE_ENV || 'development') !== 'production'),
     },
+    claveCifradoDatos: env.DATOS_CLAVE_CIFRADO || ((env.NODE_ENV || 'development') === 'production' ? null : CLAVE_DESARROLLO),
     mongo: {
       uri: env.MONGO_URI || 'mongodb://localhost:27017',
       db: env.MONGO_DB || 'failbook_logs',
@@ -48,8 +53,8 @@ function cargarConfig(env = process.env) {
     directorioSubidas: env.UPLOAD_DIR || 'uploads',
     urlPublica: env.URL_PUBLICA || 'http://localhost:3000',
     dominioCorreo: env.DOMINIO_CORREO || 'unicartagena.edu.co',
-    versionPolitica: env.VERSION_POLITICA_DATOS || '1.0',
-    politicaDatos: politicaDatos(env.VERSION_POLITICA_DATOS || '1.0'),
+    versionPolitica: env.VERSION_POLITICA_DATOS || '2.0',
+    politicaDatos: politicaDatos(env.VERSION_POLITICA_DATOS || '2.0'),
     horasVigenciaVerificacion: entero(env.HORAS_VIGENCIA_VERIFICACION, 24),
     umbralMeGusta: entero(env.UMBRAL_ME_GUSTA, 5),
     umbralParticipacion: entero(env.UMBRAL_PARTICIPACION, 10),

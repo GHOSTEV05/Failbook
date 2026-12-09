@@ -9,6 +9,7 @@ const { ServicioCorreoSMTP } = require('../persistence/adapters/ServicioCorreoSM
 const { AlmacenamientoArchivosDisco } = require('../persistence/adapters/AlmacenamientoArchivosDisco');
 const { ProcesadorImagenesSharp } = require('../persistence/adapters/ProcesadorImagenesSharp');
 const { UsuarioRepositoryMySQL } = require('../persistence/mysql/UsuarioRepositoryMySQL');
+const { CifradorDatosAES } = require('../persistence/adapters/CifradorDatosAES');
 const { AutorizacionDatosRepositoryMySQL } = require('../persistence/mysql/AutorizacionDatosRepositoryMySQL');
 const { ReporteRepositoryMySQL } = require('../persistence/mysql/ReporteRepositoryMySQL');
 const { UbicacionRepositoryMySQL, DependenciaRepositoryMySQL, TipoFallaRepositoryMySQL } = require('../persistence/mysql/CatalogoRepositoriesMySQL');
@@ -61,7 +62,7 @@ function crearInfraestructuraReal(config) {
   const reporteRepo = new ReporteRepositoryMySQL(mysql);
   return {
     repos: {
-      usuarioRepo: new UsuarioRepositoryMySQL(mysql),
+      usuarioRepo: new UsuarioRepositoryMySQL(mysql, new CifradorDatosAES(config.claveCifradoDatos)),
       autorizacionDatosRepo: new AutorizacionDatosRepositoryMySQL(mysql),
       reporteRepo,
       remisionRepo: new RemisionRepositoryMySQL(mysql, reporteRepo),

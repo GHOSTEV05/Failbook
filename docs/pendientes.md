@@ -9,3 +9,6 @@
 
 ## P-05 · Ejecutar la app con Node 22 y probar en dispositivo
 Expo SDK 58 / React Native 0.88 declaran Node ≥ 22.13. En esta máquina hay Node 18: el bundle de Android se genera (`npx expo export -p android`) y `expo-doctor` pasa, pero el servidor de desarrollo y la compilación del APK deben hacerse con Node 22. Falta la prueba manual en un teléfono Android (cámara, galería, permisos, flujo completo por rol).
+
+## P-06 · Confirmar datos de la política de datos con la Universidad
+La página oficial (https://unicartagena.edu.co/proteccion-de-datos) muestra el correo de datos personales ofuscado, no muestra el NIT y cita la «Ley de Protección de Datos Personales en Posesión de los Particulares» (denominación mexicana) en lugar de la Ley 1581 de 2012. Además tiene dos fechas de actualización distintas (15 de noviembre de 2024 y 31 de mayo de 2016, versión 1.2). El aviso de la app usa solo los datos verificados, enlaza la página oficial y cita la Ley 1581 de 2012 (norma colombiana aplicable). Falta que la Universidad confirme el correo de contacto para incluirlo.

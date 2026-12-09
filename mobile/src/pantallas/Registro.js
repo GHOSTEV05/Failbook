@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ScrollView, Switch, Text, View } from 'react-native';
-import { Aviso, Boton, Campo, Cargando, Opciones, Subtitulo, Titulo, e } from '../componentes/ui';
+import { Linking, ScrollView, Switch, Text, View } from 'react-native';
+import { Aviso, Boton, Campo, Cargando, Opciones, Subtitulo, Titulo, colores, e } from '../componentes/ui';
 import { useApp } from '../sesion';
 
 // CUS-14: registro con correo institucional y aceptación de la política de datos (RNF-15).
@@ -63,6 +63,15 @@ export default function Registro() {
           {(politica.finalidades || []).map((f) => <Text key={f} style={{ marginTop: 4 }}>• {f}</Text>)}
           <Text style={{ marginTop: 8 }}>{politica.texto}</Text>
           <Text style={[e.tenue, { marginTop: 8 }]}>{politica.derechos}</Text>
+          {politica.procedimiento ? <Text style={[e.tenue, { marginTop: 8 }]}>{politica.procedimiento}</Text> : null}
+          {politica.domicilio ? <Text style={[e.tenue, { marginTop: 8 }]}>{politica.domicilio}</Text> : null}
+          {politica.contacto ? <Text style={e.tenue}>{politica.contacto}</Text> : null}
+          {politica.resolucion ? <Text style={[e.tenue, { marginTop: 8 }]}>{politica.resolucion}</Text> : null}
+          {politica.politicaOficial ? (
+            <Text accessibilityRole="link" style={{ color: colores.primario, marginTop: 4, textDecorationLine: 'underline' }} onPress={() => Linking.openURL(politica.politicaOficial)}>
+              Leer la política completa de la Universidad
+            </Text>
+          ) : null}
         </View>
       ) : null}
       <View style={[e.fila, { marginBottom: 12 }]}>
