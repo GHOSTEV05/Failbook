@@ -1,4 +1,5 @@
 // Único lugar donde se crean las implementaciones concretas y se inyectan por constructor.
+const cron = require('node-cron');
 const { cargarConfig } = require('./entorno');
 // Infraestructura real
 const { ConexionMySQL } = require('../persistence/mysql/conexion');
@@ -45,6 +46,9 @@ const { ClasificacionService } = require('../application/services/ClasificacionS
 const { RemisionService } = require('../application/services/RemisionService');
 const { ComplementoService } = require('../application/services/ComplementoService');
 const { ReaccionService } = require('../application/services/ReaccionService');
+const { AlertaService } = require('../application/services/AlertaService');
+const { CriterioPorParticipacion } = require('../application/strategies/CriterioPorParticipacion');
+const { TareasProgramadas } = require('../application/jobs/TareasProgramadas');
 
 // Solo se registra el mensaje y la pila del error, nunca datos de usuarios.
 const registrarError = (error) => {
@@ -154,7 +158,7 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     reloj,
   });
 
-  const notificacionService = new NotificacionService({ notificacionRepo: repos.notificacionRepo, usuarioRepo: repos.usuarioRepo, reloj });
+  const notificacionService = new NotificacionService({ ...repos, bitacoraService, consultaParticipacion, reloj });
   const transiciones = new TransicionesReporte({ reporteRepo: repos.reporteRepo, bitacoraService, notificacionService, registrarError });
   const clasificacionService = new ClasificacionService({
     ...repos,
@@ -178,9 +182,16 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     registrarError,
   });
 
-  const participacion = { ...repos, consultaParticipacion, bitacoraService, notificacionService, sanitizador, transiciones, config, reloj, registrarError };
+  // CUS-18: agregar otro criterio es escribir otra clase que extienda ICriterioRelevancia.
+  const alertaService = new AlertaService({
+    ...repos, consultaParticipacion, notificacionService, criterioRelevancia: new CriterioPorParticipacion({ umbral: config.umbralParticipacion }), config, reloj,
+  });
+  const alParticipar = (reporte) => alertaService.evaluarRelevancia(reporte.id);
+  const participacion = { ...repos, consultaParticipacion, bitacoraService, notificacionService, sanitizador, transiciones, config, reloj, registrarError, alParticipar };
   const complementoService = new ComplementoService(participacion);
   const reaccionService = new ReaccionService(participacion);
+
+  const tareas = new TareasProgramadas({ alertaService, programador: sobrescribir.programador || cron, registrarError });
 
   return {
     config,
@@ -191,9 +202,14 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     proveedorAutenticacion,
     servicios: {
       authService, cuentaService, bitacoraService, catalogoService, reporteService, consultaParticipacion,
-      notificacionService, clasificacionService, remisionService, complementoService, reaccionService,
+      notificacionService, clasificacionService, remisionService, complementoService, reaccionService, alertaService,
     },
-    cerrar: infra.cerrar,
+    tareas,
+    iniciarTareas: () => tareas.iniciar(),
+    cerrar: async () => {
+      tareas.detener();
+      await infra.cerrar();
+    },
   };
 }
 

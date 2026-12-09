@@ -23,3 +23,7 @@
 ## S4 · Participación
 - Hecho: comentar (saneado, no vacío, máx. 1000, sin tocar el reporte original), listar comentarios, reaccionar con «me gusta»/«no me gusta» (una por usuario, cambiar o retirar), conteos, paso automático a EN_REVISION al alcanzar `UMBRAL_ME_GUSTA` (RF-34), bitácora de cada aporte y novedades al autor (nuevo comentario y nivel de respaldo). 170 pruebas + 7 de integración en verde.
 - Falta: S6 (consulta de notificaciones, alertas de alta participación, job de remisiones sin confirmar), S7 (app), S8 (despliegue).
+
+## S6 · Notificaciones
+- Hecho: bandeja propia con filtros (tipo, reporte, solo no atendidas), indicador de no atendidas, abrir novedad (la marca atendida y muestra historial, participación y motivo de descarte), marcar una o todas, 404 para ajenas, aviso de reporte no disponible. Alertas de alta participación (CUS-18) con criterio intercambiable, una por nivel, a Gestores y a la dependencia solo si está remitido, sin alertas para descartados u ocultos, aviso de dependencia sin contacto. Tarea horaria `node-cron` para remisiones sin confirmar (RF-46) y reintento de alertas. 190 pruebas + 8 de integración en verde.
+- Falta: S7 (app móvil) y S8 (despliegue y cierre).

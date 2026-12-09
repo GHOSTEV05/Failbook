@@ -15,7 +15,8 @@ class NotificacionRepositoryMemoria extends INotificacionRepository {
   }
 
   async listarPorDestinatario(destinatarioId, { tipo, reporteId, soloNoAtendidas } = {}) {
-    return this.almacen.notificaciones
+    // Empates de fecha: primero la última registrada.
+    return [...this.almacen.notificaciones].reverse()
       .filter((n) => n.destinatarioId === destinatarioId && (!tipo || n.tipo === tipo) && (!reporteId || n.reporteId === reporteId) && (!soloNoAtendidas || !n.atendida))
       .sort((a, b) => b.fecha - a.fecha)
       .map((n) => new Notificacion(n));
