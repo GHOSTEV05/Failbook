@@ -13,6 +13,8 @@ const { ReporteRepositoryMySQL } = require('../persistence/mysql/ReporteReposito
 const { UbicacionRepositoryMySQL, DependenciaRepositoryMySQL, TipoFallaRepositoryMySQL } = require('../persistence/mysql/CatalogoRepositoriesMySQL');
 const { ComplementoRepositoryMySQL, ReaccionRepositoryMySQL } = require('../persistence/mysql/ParticipacionRepositoriesMySQL');
 const { BitacoraRepositoryMongo } = require('../persistence/mongo/BitacoraRepositoryMongo');
+const { NotificacionRepositoryMongo } = require('../persistence/mongo/NotificacionRepositoryMongo');
+const { RemisionRepositoryMySQL } = require('../persistence/mysql/RemisionRepositoryMySQL');
 // Infraestructura en memoria (pruebas)
 const { UsuarioRepositoryMemoria } = require('../persistence/memoria/UsuarioRepositoryMemoria');
 const { AutorizacionDatosRepositoryMemoria } = require('../persistence/memoria/AutorizacionDatosRepositoryMemoria');
@@ -22,6 +24,8 @@ const { ReporteRepositoryMemoria } = require('../persistence/memoria/ReporteRepo
 const { UbicacionRepositoryMemoria, DependenciaRepositoryMemoria, TipoFallaRepositoryMemoria } = require('../persistence/memoria/CatalogoRepositoriesMemoria');
 const { ComplementoRepositoryMemoria, ReaccionRepositoryMemoria } = require('../persistence/memoria/ParticipacionRepositoriesMemoria');
 const { AlmacenamientoArchivosMemoria } = require('../persistence/memoria/AlmacenamientoArchivosMemoria');
+const { RemisionRepositoryMemoria } = require('../persistence/memoria/RemisionRepositoryMemoria');
+const { NotificacionRepositoryMemoria } = require('../persistence/memoria/NotificacionRepositoryMemoria');
 // Aplicación
 const { SanitizadorEntradas } = require('../application/validators/SanitizadorEntradas');
 const { PoliticaCredencial } = require('../application/validators/PoliticaCredencial');
@@ -35,15 +39,27 @@ const { BitacoraService } = require('../application/services/BitacoraService');
 const { CatalogoService } = require('../application/services/CatalogoService');
 const { ConsultaParticipacion } = require('../application/services/ConsultaParticipacion');
 const { ReporteService } = require('../application/services/ReporteService');
+const { NotificacionService } = require('../application/services/NotificacionService');
+const { TransicionesReporte } = require('../application/services/TransicionesReporte');
+const { ClasificacionService } = require('../application/services/ClasificacionService');
+const { RemisionService } = require('../application/services/RemisionService');
+
+// Solo se registra el mensaje y la pila del error, nunca datos de usuarios.
+const registrarError = (error) => {
+  if (process.env.NODE_ENV !== 'test') console.error('[aviso]', error && error.stack ? error.stack : error);
+};
 
 function crearInfraestructuraReal(config) {
   const mysql = new ConexionMySQL(config.mysql);
   const mongo = new ConexionMongo(config.mongo);
+  const reporteRepo = new ReporteRepositoryMySQL(mysql);
   return {
     repos: {
       usuarioRepo: new UsuarioRepositoryMySQL(mysql),
       autorizacionDatosRepo: new AutorizacionDatosRepositoryMySQL(mysql),
-      reporteRepo: new ReporteRepositoryMySQL(mysql),
+      reporteRepo,
+      remisionRepo: new RemisionRepositoryMySQL(mysql, reporteRepo),
+      notificacionRepo: new NotificacionRepositoryMongo(mongo),
       ubicacionRepo: new UbicacionRepositoryMySQL(mysql),
       dependenciaRepo: new DependenciaRepositoryMySQL(mysql),
       tipoFallaRepo: new TipoFallaRepositoryMySQL(mysql),
@@ -73,6 +89,8 @@ function crearInfraestructuraMemoria() {
       usuarioRepo: new UsuarioRepositoryMemoria(almacen),
       autorizacionDatosRepo: new AutorizacionDatosRepositoryMemoria(almacen),
       reporteRepo: new ReporteRepositoryMemoria(almacen),
+      remisionRepo: new RemisionRepositoryMemoria(almacen),
+      notificacionRepo: new NotificacionRepositoryMemoria(almacen),
       ubicacionRepo: new UbicacionRepositoryMemoria(),
       dependenciaRepo,
       tipoFallaRepo: new TipoFallaRepositoryMemoria(dependenciaRepo),
@@ -134,6 +152,30 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     reloj,
   });
 
+  const notificacionService = new NotificacionService({ notificacionRepo: repos.notificacionRepo, usuarioRepo: repos.usuarioRepo, reloj });
+  const transiciones = new TransicionesReporte({ reporteRepo: repos.reporteRepo, bitacoraService, notificacionService, registrarError });
+  const clasificacionService = new ClasificacionService({
+    ...repos,
+    transiciones,
+    reporteService,
+    bitacoraService,
+    consultaParticipacion,
+    sanitizador,
+  });
+  const remisionService = new RemisionService({
+    ...repos,
+    transiciones,
+    reporteService,
+    notificacionService,
+    bitacoraService,
+    servicioCorreo: adaptadores.servicioCorreo,
+    consultaParticipacion,
+    sanitizador,
+    config,
+    reloj,
+    registrarError,
+  });
+
   return {
     config,
     almacen: infra.almacen,
@@ -141,7 +183,10 @@ function crearContenedor({ modo = 'real', config = cargarConfig(), sobrescribir 
     repos,
     adaptadores,
     proveedorAutenticacion,
-    servicios: { authService, cuentaService, bitacoraService, catalogoService, reporteService, consultaParticipacion },
+    servicios: {
+      authService, cuentaService, bitacoraService, catalogoService, reporteService, consultaParticipacion,
+      notificacionService, clasificacionService, remisionService,
+    },
     cerrar: infra.cerrar,
   };
 }

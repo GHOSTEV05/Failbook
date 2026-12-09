@@ -3,6 +3,8 @@ const { crearAuthController } = require('./controllers/AuthController');
 const { crearCuentaController } = require('./controllers/CuentaController');
 const { crearCatalogoController } = require('./controllers/CatalogoController');
 const { crearReporteController } = require('./controllers/ReporteController');
+const { crearGestionController } = require('./controllers/GestionController');
+const { crearRemisionController } = require('./controllers/RemisionController');
 
 // Registra los controladores bajo /api (docs/06).
 function crearRutas({ servicios, sesion, config }) {
@@ -12,6 +14,8 @@ function crearRutas({ servicios, sesion, config }) {
   router.use('/cuenta', crearCuentaController(deps));
   router.use('/catalogos', crearCatalogoController(deps));
   router.use('/reportes', crearReporteController(deps));
+  router.use('/gestion', crearGestionController(deps));
+  router.use('/remisiones', crearRemisionController(deps));
   return router;
 }
 

@@ -15,3 +15,7 @@
 ## S3 · Consulta
 - Hecho: listado paginado (20 por defecto, máximo 50) del más reciente al más antiguo, filtro por estado, conteo de «me gusta»/«no me gusta» y comentarios sin revelar autores, detalle con evidencias, comentarios y reacción propia, 404 para inexistentes u ocultos. 117 pruebas + 5 de integración en verde.
 - Falta: S5 (gestión), S4, S6, S7, S8.
+
+## S5 · Gestión
+- Hecho: cola de revisión, envío manual a revisión (RF-44), validar, descartar con motivo/observación/ocultar, vincular duplicado con suma de apoyos, clasificar con dependencia derivada (o cambiada) y reclasificación, remitir en una transacción con correo a la dependencia, confirmar recepción, solicitar reasignación, consulta de remitidos con filtros y control por dependencia, detalle con historial. Bloqueo optimista (409), bitácora y novedad al Reportante en cada cambio. 155 pruebas + 6 de integración en verde.
+- Falta: S4 (participación), S6 (consulta de notificaciones, alertas, job), S7, S8.
