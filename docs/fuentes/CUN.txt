@@ -1,0 +1,551 @@
+[Failbook] Modelo de Casos de
+              Uso del Negocio
+                Versión [1.1]
+
+
+
+
+                            1
+                                 Historia de revisiones
+   Fecha                             Versión          Descripción                                          Autor
+   [04/10/2026]                      [1.0]            [Se elaboró la primera versión                       <Daniel Esclanate y
+                                                      del caso de uso de negocio,                          Samuel Movilla>
+                                                      definiendo el propósito, los
+                                                      actores involucrados, el flujo
+                                                      principal de actividades, los
+                                                      cursos alternativos y los
+                                                      requisitos especiales para
+                                                      aportar información
+                                                      complementaria a un reporte de
+                                                      falla. ]
+   [16/10/2026]                      [1.1]            [Se elaboraron los diagramas                         <Daniel Esclanate,
+                                                      de actividades para cada caso                        Santiago Escobar,
+                                                      de uso, así como el diagrama de                      Samuel Moncrieff y
+                                                      clases ]                                             Samuel Movilla>
+
+
+
+
+                                                   Contenido
+    1.​ Actores del Negocio ................................................................................................... 3
+      1.1.​ AN-01.Reportante................................................................................................. 3
+      1.2.​ AN-02. Dependencia receptora ........................................................................... 3
+      1.3.​ TN-02. Gestor de Reportes .................................................................................. 3
+    2.​ Casos de Uso .............................................................................................................. 3
+      2.1.​ Diagramas de Casos De Uso ................................................................................ 4
+      2.2.​ CUN-01. Reportar una falla de infraestructura .................................................... 4
+         2.2.1.​ Descripción de caso de uso 1 ........................................................................ 4
+         2.2.2.​ Diagrama de actividad caso de uso 1 ……………………………………… 7
+         2.2.3.​ Requerimientos especiales caso de uso 1 ...................................................... 8
+      2.3.​ CUN-02. Aportar información complementaria a un reporte de falla ................. 8
+         2.3.1.​ Descripción de caso de uso 2 ....................................................................... 8
+         2.3.2.​ Diagrama de actividad caso de uso 2 …………………………………….. 9
+         2.3.3.​ Requerimientos especiales caso de uso 2 .................................................... 10
+      2.4.​ CUN-03. Clasificar y remitir un reporte de falla ................................................10
+         2.4.1.​ Descripción de caso de uso 3 ..................................................................... 11
+         2.4.2.​ Diagrama de actividad caso de uso 3 …………………………………… 12
+         2.4.3.​ Requerimientos especiales caso de uso 3 .................................................... 12
+3.​      Diagrama de Clases................................................................................................... 14
+4.​      Reglas del Negocio .................................................................................................. 14
+
+
+                                                                                                                                  2
+4.1.​   Reportante Perteneciente a la Comunidad Universitaria ................................... 14
+4.2.​   Identificador Único de Reporte ......................................................................... 15
+4.3.​   Información Complementaria Asociada a un Reporte ....................................... 15
+4.4.​   Campos Obligatorios del Reporte ..................................................................... 15
+4.5.​   Información Complementaria con Contenido ................................................... 15
+4.6.​   Validación Previa a la Remisión ........................................................................ 15
+4.7.​   Dependencia Receptora según el Tipo de Falla ................................................. 15
+4.8.​   Orden de Atención según la Prioridad ............................................................... 15
+4.9.​   Estado del Reporte ............................................................................................. 16
+
+
+
+
+                                                                                                                        3
+  1.​   Actores del Negocio
+        Los actores del negocio son las diversas entidades, individuos o sistemas
+externos que interactúan con la empresa para beneficiarse de sus resultados. Cada
+actor asume un rol específico al interactuar con el negocio. Sus responsabilidades
+incluyen participar en los casos de uso del negocio y contribuir de alguna manera a
+los resultados o procesos empresariales. Interactúan con el negocio para obtener
+beneficios directos o indirectos, como servicios, productos, información o cualquier
+otro tipo de valor que la empresa pueda ofrecerles.
+
+        En este caso se han identificado los siguiente actores:
+
+
+
+        1.1.​   AN-01. Reportante
+        Persona perteneciente a la comunidad universitaria que identifica una falla de
+        infraestructura o que aporta información complementaria sobre una incidencia
+        previamente reportada, y comunica la situación al proceso institucional de
+        gestión de reportes. Proporciona la información necesaria para describir y
+        localizar la incidencia, con el propósito de que esta sea registrada, clasificada y
+        remitida a la dependencia responsable.
+
+
+
+        1.2.​   AN-02. Dependencia receptora
+        Unidad organizacional de la Universidad de Cartagena que recibe los reportes
+        de fallas de infraestructura una vez registrados, clasificados y remitidos por el
+        proceso objeto de estudio. Su participación dentro del modelo se limita a la
+        recepción de dichos reportes para su posterior gestión, la cual queda fuera del
+        alcance definido para el presente proyecto.
+
+
+        1.3.​   TN-01. Gestor de reportes
+        Rol interno responsable de gestionar los reportes recibidos durante las etapas
+        de registro, revisión de integridad de la información, clasificación y remisión a
+        la dependencia correspondiente. Verifica que los datos aportados permitan
+        identificar la incidencia, aplica los criterios de clasificación establecidos y
+        determina el destino del reporte conforme a las competencias institucionales
+        definidas. Su responsabilidad finaliza con la remisión del reporte, sin incluir la
+        reparación de la falla ni el cierre definitivo de la incidencia.
+
+
+  2.​   Casos de Uso del Negocio
+ ​     En esta sección del documento, se delinean los casos de uso del negocio que
+ representan las diferentes interacciones entre los actores y el sistema para lograr
+ objetivos específicos del negocio. Los casos de uso del negocio describen las
+ actividades que los actores realizan en el sistema y cómo estas actividades
+ contribuyen a los procesos del negocio. Cada caso de uso del negocio captura un flujo
+ de eventos principal que describe cómo el sistema debe comportarse cuando un actor
+ realiza una tarea particular.
+
+
+
+
+                                                                                         4
+2.1.​   Diagramas de Casos De Uso
+
+
+
+
+         ​    ​      ​     ​       ​      ​      Figura 1. Casos de uso del negocio
+
+
+
+2.2.​   CUN-01. Reportar una falla de infraestructura
+ 2.2.1.​ Descripción del Caso de Uso 1
+
+
+  Nombre del caso de           Reportar una falla de infraestructura
+  uso del negocio:
+  Actores del negocio: AN-01. Reportante
+                               TN-01. Gestor de reportes
+
+  Propósito:                   Permitir que un integrante de la comunidad
+                               universitaria de la sede Piedra Bolívar ponga en
+                               conocimiento de la Universidad una falla de su
+                               infraestructura, de modo que quede formalmente
+                               registrada, identificable y disponible para su
+                               clasificación y remisión, y que el Reportante cuente
+
+
+
+                                                                                      5
+                              con constancia de ello.
+Resumen:
+Precondición: el Reportante es integrante de la comunidad universitaria y ha
+observado una falla de infraestructura en la sede. El caso comienza cuando
+comunica al negocio su intención de reportarla. El Reportante suministra
+descripción, ubicación y las evidencias de que disponga. El Gestor de reportes
+verifica que los datos obligatorios estén presentes y que la ubicación identifique
+un espacio de la sede, y comprueba si existe un reporte aparentemente
+relacionado. Si la información es suficiente, registra el reporte con un identificador
+y una fecha, y entrega una constancia al Reportante. Postcondición: el reporte
+queda registrado y disponible para el CUN-03, o el caso termina sin reporte
+registrado.
+Casos de uso                   CUN-02 (opera sobre reportes ya registrados por
+asociados:                     este caso y es la vía alternativa en CA-03). CUN-03
+                               (recibe como entrada el reporte registrado). Relación
+                               de precedencia, no de inclusión.
+Flujo de trabajo
+Acción del actor                         Respuesta del negocio
+1. El Reportante comunica al             El negocio solicita los datos del reporte
+negocio su intención de reportar una     (descripción, ubicación y evidencias),
+falla de infraestructura.                indicando cuáles son obligatorios.
+
+2. El Reportante proporciona la          El negocio recibe la información y la
+descripción, la ubicación y las          mantiene     asociada al  reporte  en
+evidencias de que disponga.              elaboración.
+
+3. El Reportante confirma el envío       El Gestor de reportes recibe el reporte y
+del reporte.                             verifica que estén los datos obligatorios y
+                                         que la ubicación identifique un espacio de
+4.                                       la sede.
+
+5.                                    El Gestor de reportes verifica si existe
+                                      un reporte registrado aparentemente
+6. El Reportante recibe la constancia relacionado con la misma falla.
+de registro.
+                                      El Gestor de reportes registra el
+                                      reporte: asigna un identificador único y
+                                      una fecha de registro, y conserva la
+                                      información.
+
+                                         El Gestor de reportes entrega la
+                                         constancia con el identificador del reporte.
+                                         El CUN-01 termina con el reporte
+                                         registrado.
+
+
+
+
+                                                                                    6
+  Prioridad:                   Muy alta.
+
+
+  Mejoras:                    Evitar registros incompletos verificando los datos
+                              obligatorios en la recepción. Identificar de forma
+                              única y fechar cada reporte, lo que da trazabilidad y
+                              habilita el análisis estadístico posterior. Dar certeza al
+                              Reportante mediante una constancia. Detectar
+                              tempranamente posibles duplicados para consolidar
+                              información en un solo reporte.
+
+
+  Cursos alternos:
+  CA-01. Información obligatoria incompleta (paso 3). El Gestor indica qué
+  datos faltan y solicita completarlos. Si el Reportante los completa, vuelve a
+  confirmar el envío (retorno al paso 3). Si no, aplica CA-04. El reporte no se
+  considera registrado mientras falten datos obligatorios.
+
+  CA-02. Ubicación no identificable o ajena a la sede (paso 3). Con los datos
+  presentes, pero sin que la ubicación permita reconocer un espacio de la sede, el
+  Gestor solicita precisarla. Misma continuación que CA-01.
+
+  CA-03. Posible duplicidad (paso 4). El Gestor informa al Reportante del
+  reporte existente y no descarta nada. El Reportante elige:
+
+     ●​ (a) Mantener su reporte. El flujo continúa en el paso 5, se registra
+        vinculado como “posible duplicado” y la decisión definitiva corresponde al
+        CUN-03.
+     ●​ (b) Desistir. Puede aportar su información al reporte existente mediante el
+        CUN-02, y el CUN-01 termina sin nuevo reporte registrado.
+
+
+  CA-04. Envío no completado (pasos 2 a 3, o ante CA-01 o CA-02 sin
+  respuesta). Si el Reportante abandona, no hay registro, no se emite constancia y
+  el caso termina.
+                                                   Tabla 1. Descripción caso de uso 1
+
+
+
+2.2.2.​   Diagrama de Actividad Caso de Uso 1
+
+
+
+
+                                                                                      7
+8
+                                           Figura 2. Diagrama de actividades caso de uso 1
+
+
+  2.2.3.​    Requerimientos Especiales Caso de Uso 1
+             -​   RE-CUN01-01. El identificador de cada reporte es único e inmutable.
+             -​   RE-CUN01-02. Todo reporte registrado conserva su fecha de registro.
+             -​   RE-CUN01-03. La información registrada se conserva sin alteraciones no
+                  autorizadas y queda asociada a quien reporta, para trazabilidad.
+             -​   RE-CUN01-04. Los datos requeridos, y cuáles son obligatorios, deben
+                  comunicarse al Reportante de forma clara.
+             -​   RE-CUN01-05. El tratamiento de datos personales del Reportante debe
+                  cumplir la normativa colombiana de protección de datos (Ley 1581 de 2012).
+                  Verifica esta referencia y su aplicación con tu docente.
+
+
+
+  2.3.​     CUN-02. Aportar información complementaria a un reporte de falla
+2.3.1.​      Descripción del Caso de Uso 2
+
+
+     Nombre del caso de uso           Aportar información complementaria a un reporte de
+     del negocio:                     falla
+
+     Actores del negocio:             Reportante
+
+
+     Propósito:
+                                      Permitir que los miembros de la comunidad
+                                      universitaria aporten información adicional a
+                                      cualquier reporte relacionado con una falla de
+                                      infraestructura.
+
+     Resumen: El proceso comienza cuando un reportante consulta un reporte y
+     considera que puede aportar información relevante, el reportante redacta
+     información complementaria con observaciones o detalles adicionales sobre la
+     problemática y el proceso finaliza cuando la información adicional dada por el
+     reportante queda asociada al reporte original.
+
+     Casos de uso asociados:          CUN-01. Reportar una falla de infraestructura
+                                      ya que la información complementaria se aporta
+                                      sobre un reporte previamente creado.
+     Flujo de trabajo
+
+     Acción del actor                            Respuesta del negocio
+
+
+
+
+                                                                                        9
+1. El reportante consulta las             Se muestran los reportes relacionados a
+publicaciones disponibles.                problemas de infraestructura.
+
+2. El reportante selecciona un            Presenta el contenido del reporte          e
+reporte.                                  información adicional disponibles.
+
+                                          Habilita el mecanismo para redactar un
+3. El reportante quiere aportar           informe con información adicional.
+información complementaria.
+                                          Recibe el contenido que el reportante
+4. El reportante redacta informe.         aporta.
+
+                                       El   informe    se   asoció    al  reporte
+5. El reportante confirma el envío del seleccionado y disponible para consulta.
+informe.
+
+Prioridad:
+                             Alta debido a que permite que toda la comunidad
+                             participe y contribuya a enriquecer la información
+                             sobre las fallas de infraestructura.
+
+Mejoras:                        La información adicional se centralizará en el reporte
+                                correspondiente, evitando que quede dispersa en
+                                canales ajenos al proceso de comunicación de la
+                                falla.
+ Cursos alternos:
+CA-01. Si el usuario intenta enviar un informe sin contenido, se le solicita
+introducir información.
+CA-02. Si el usuario decide no continuar, puede cancelar la operación sin enviar el
+informe.
+CA-03. Si ocurre un problema al guardar el informe, se informa al usuario y se le
+permite intentar nuevamente.
+
+                                                   Tabla 2. Descripción caso de uso 2
+
+
+
+
+                                                                                   10
+2.3.2.​    Diagrama de Actividad Caso de Uso 2
+
+
+
+
+                                        Figura 3. Diagrama de actividades caso de uso 2
+
+
+2.3.3.​    Requerimientos especiales Caso de Uso 2
+
+RE-CUN02-01. Cada comentario debe quedar asociado a la publicación de falla
+correspondiente.
+
+RE-CUN02-02. Los comentarios publicados deben estar disponibles para consulta
+junto a su respectiva publicación.
+
+RE-CUN-02-03. El contenido de los comentarios debe conservarse sin alteraciones no
+autorizadas durante su almacenamiento y consulta.
+
+RE-CUN02-04. El mecanismo para redactar y publicar comentarios debe ser
+comprensible y sencillo de utilizar para los reportantes.
+
+  2.4.​   CUN-03. Clasificar y remitir un reporte de falla
+2.4.1.​    Descripción del Caso de Uso 3
+
+
+
+
+                                                                                    11
+Nombre del caso de           Clasificar y remitir un reporte de falla
+uso del negocio:
+Actores del negocio: Dependencia receptora
+                              Gestor de reportes
+
+Propósito:                    Garantizar que cada reporte de falla estructural que
+                              sea recibido llegue a la dependencia correspondiente
+                              para que pueda ser atendido de manera oportuna.
+Resumen:
+El gestor de reportes recepciona una nueva denuncia de una falla estructural, lee
+detenidamente la información suministrada, valida la información, para
+posteriormente ordenar y clasificar en base al tipo de falla y prioridad, finalmente
+se encarga de remitir el reporte a la dependencia receptora encargada para su
+posterior gestión y desenlace.
+Casos de uso                 Reportar falla de infraestructura
+asociados:                   Clasificar y remitir un reporte de falla
+
+Flujo de trabajo
+Acción del actor                        Respuesta del negocio
+1. El gestor de reportes recibe una     El negocio registra el reporte con un
+nueva denuncia de falla estructural.    identificador y la fecha de recepción.
+
+2. El gestor revisa la información      El negocio dispone la información del
+suministrada (ubicación, descripción,   reporte para su análisis.
+evidencias).
+
+3. El gestor valida la veracidad y      El negocio marca el reporte como válido.
+completitud del reporte.
+
+4. El gestor determina el tipo de       El negocio registra la clasificación del
+falla.                                  reporte.
+
+5. El gestor asigna la prioridad del    El negocio ordena el reporte según su
+reporte.                                prioridad.
+
+6. El gestor identifica la dependencia El negocio asocia el          reporte   a   la
+receptora correspondiente al tipo de   dependencia receptora.
+falla.
+
+7. El gestor remite el reporte a la     El negocio envía el reporte y actualiza su
+dependencia receptora.                  estado a “Remitido”.
+
+8. La dependencia receptora recibe El negocio actualiza el estado                   a
+el reporte y confirma su recepción. “Recibido” y finaliza el caso de uso.
+
+
+
+
+                                                                                   12
+  Prioridad:                   Alta
+
+
+  Mejoras:                     Se busca automatizar totalmente el proceso de
+                               rechazo o descarte de reportes por falta de
+                               veracidad en la denuncia, asimismo por posible
+                               SPAM.
+  Cursos alternos:
+  CA-01. Reporte falso, improcedente o duplicado. Si durante la revisión el Gestor
+  de reportes concluye que el reporte es falso, y que no corresponde a una falla
+  estructural el reporte no se remite y es eliminado.
+
+                                              Tabla 3. Descripción de caso de uso 3
+
+
+2.4.2.​   Diagrama de Actividad Caso de Uso 3
+
+
+
+
+                                 Figura 4. Diagrama de actividades caso de uso 3
+
+
+
+
+                                                                                   13
+  2.4.3.​   Requerimientos especiales Caso de Uso 3
+
+        RE-CUN03-01.      Todo   reporte   recibido   debe     quedar   registrado   con   un
+        identificador único y una fecha de recepción, de modo que pueda ser rastreado
+        durante todo el proceso de clasificación y remisión.
+
+        RE-CUN03-02. Cada reporte debe conservar su estado actualizado (“Recibido”,
+        “Remitido” o “Descartado”) y estar disponible para consulta por el Gestor de
+        reportes y la dependencia receptora.
+
+        RE-CUN03-03. La prioridad y el tipo de falla asignados deben quedar
+        asociados al reporte, y la dependencia receptora debe poder consultarlos junto
+        con la información original.
+
+        RE-CUN03-04. El contenido de los reportes debe conservarse sin alteraciones
+        no autorizadas durante su clasificación, almacenamiento y remisión.
+
+
+
+ 3.​     Diagrama de Clases
+
+
+
+
+                                                               Figura 5. Diagrama de Clases
+
+
+
+  4.​   Reglas del Negocio
+
+       En esta sección del documento, se detallan las reglas del negocio que deben ser
+consideradas durante la ejecución de los diferentes procesos definidos en Failbook. Las
+reglas del negocio son requisitos que dictan cómo debe funcionar el negocio,
+
+
+
+                                                                                           14
+incluyendo sus herramientas y operaciones. Estas reglas pueden incluir políticas
+internas, restricciones operativas y condiciones derivadas del funcionamiento del
+sistema. Las reglas del negocio se expresan con un nivel de formalismo que permite su
+automatización y se clasifican en reglas estructurales, de acción y de derivación.
+
+       4.1. Reportante Perteneciente a la Comunidad Universitaria
+
+   ●​ Clasificación: Estructural
+   ●​ Descripción: Solo un integrante de la comunidad universitaria puede actuar
+      como Reportante. Quien no tenga esta condición no podrá registrar reportes ni
+      aportar información complementaria.
+
+       4.2. Identificador Único de Reporte
+
+   ●​ Clasificación: Estructural
+   ●​ Descripción: Todo reporte registrado debe tener un identificador único y una
+      fecha de registro. Sin estos datos, no es posible distinguirlo de otros reportes ni
+      rastrearlo durante su clasificación y remisión.
+
+       4.3. Información Complementaria Asociada a un Reporte
+
+   ●​ Clasificación: Estructural
+   ●​ Descripción: Toda información complementaria debe estar asociada a un único
+      reporte previamente registrado. No puede existir información complementaria
+      sin un reporte de origen.
+
+       4.4. Campos Obligatorios del Reporte
+
+   ●​ Clasificación: De acción
+   ●​ Descripción: Un reporte no se considera registrado hasta que tenga
+      diligenciados todos sus campos obligatorios, como la descripción y la ubicación
+      de la falla. Si falta alguno, el proceso debe solicitar su corrección antes de
+      continuar.
+
+       4.5. Información Complementaria con Contenido
+
+   ●​ Clasificación: De acción
+   ●​ Descripción: No se acepta información complementaria sin contenido. Si el
+      Reportante intenta enviarla vacía, el proceso debe solicitarle que introduzca
+      información.
+
+       4.6. Validación Previa a la Remisión
+
+   ●​ Clasificación: De acción
+   ●​ Descripción: Un reporte solo puede remitirse a la dependencia receptora
+      después de haber sido validado, clasificado y priorizado por el Gestor de
+      reportes. Los reportes falsos, improcedentes o duplicados no se remiten.
+
+       4.7. Dependencia Receptora según el Tipo de Falla
+
+   ●​ Clasificación: De derivación
+
+
+
+
+                                                                                      15
+●​ Descripción: La dependencia receptora de un reporte se determina a partir del
+   tipo de falla asignado. Cada tipo de falla corresponde a la dependencia con
+   competencia institucional sobre ella.
+
+    4.8. Orden de Atención según la Prioridad
+
+●​ Clasificación: De derivación
+●​ Descripción: El orden en que se atienden los reportes se determina a partir de
+   la prioridad asignada por el Gestor de reportes. A mayor prioridad, más pronto
+   debe ser remitido el reporte.
+
+    4.9. Estado del Reporte
+
+●​ Clasificación: De derivación
+●​ Descripción: El estado de un reporte se deriva de la etapa del proceso en la
+   que se encuentra: “Registrado”, “Remitido” o “Recibido”. Cada cambio de etapa
+   actualiza el estado de forma automática.
+
+
+
+
+                                                                              16
+

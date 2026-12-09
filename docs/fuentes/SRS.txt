@@ -1,0 +1,1521 @@
+<FailBook: Red social para reportes y quejas de la
+                      Universidad de Cartagena>
+                                Especificación de
+              Requerimientos de Software (SRS)
+                                  Versión <1.1.0>
+
+
+
+
+                                                     1
+                           Historia de Revisiones
+
+       Fecha   Versión                 Descripción                         Autor
+<16-10-2026>   1.1.0     Documento inicial: Se elaboró la           <Daniel Esclanate,
+                         introducción del documento de              Santiago Escobar,
+                         requisitos, incluyendo el propósito, el    Samuel Moncrieff y
+                         ámbito, el resumen ejecutivo y la          Samuel Movilla>
+                         descripción general del sistema.
+                         Además, se identificaron y
+                         documentaron los requisitos
+                         funcionales (RF) y no funcionales
+                         (RNF) de la plataforma.
+<19-10-2026>   1.1.1      Se revisó y complementó el                <Daniel Esclanate,
+                         documento de requisitos, incorporando      Santiago Escobar,
+                         la descripción de las interfaces de        Samuel Moncrieff y
+                         usuario, hardware y software, los          Samuel Movilla>
+                         atributos de calidad del sistema y otros
+                         requisitos necesarios para especificar
+                         las características y condiciones de
+                         funcionamiento de la plataforma.
+
+
+
+
+                                                                                   2
+                                             Índice
+
+
+
+Tabla de contenido
+1. Introducción​                                      3
+     1.1. Propósito​                                  3
+     1.2. Ámbito​                                     3
+     1.3. Definiciones, Acrónimos y Abreviaciones​    3
+     1.4. Referencias​                                3
+     1.5. Resumen Ejecutivo​                          3
+2. Descripción General​                               3
+     2.1. Especificación de Funcionalidades​          4
+     2.2. Características de los usuarios:​           4
+     2.3. Supuestos y Dependencias​                   4
+     2.4 Restricciones:​                              4
+3. Especificación de Requerimientos​                  4
+     3.1. Requisitos Funcionales​                     5
+     3.2. Requerimientos no Funcionales​              5
+     3.3. Interfaces​                                 5
+     3.4 Restricciones de Diseño​                     6
+     3.5 Atributos del Sistema​                       6
+4. Otros Requisitos​                                  6
+     4.1 Requisitos de diseño:​                       6
+     4.2 Requisitos de implementación:​               6
+     4.3 Requisitos de verificación:​                 6
+
+
+
+
+                                                      3
+  1.​ Introducción
+En este documento de Especificación de Requisitos de Software (ERS) encontrará detalles de los
+requisitos funcionales y no funcionales de la aplicación móvil “FailBook”, centrada en el reporte de
+fallas estructurales que afecten al campus piedra bolivar de la UdC. Este software está diseñado
+para ofrecerle a cualquier miembro de la comunidad académica un medio estable y sólido, tipo foro/
+red social para el momento de realizar sus reportes de daños en los diferentes espacios del campus.
+Este documento va dirigido a los equipos de trabajo y desarrollo, pruebas, diseño de UI/UX, gestión
+de proyectos y todas las partes interesadas en las prestaciones brindadas por FailBook, como en su
+creación y despliegue.
+
+
+       1.1.​       Propósito
+        El propósito de este documento es definir y documentar los requerimientos de software de
+        la plataforma propuesta para la Universidad de Cartagena, orientada a permitir que la
+        comunidad universitaria reporte fallas e inconformidades relacionadas con la infraestructura
+        del campus Piedra de Bolívar. El documento establece las funcionalidades, restricciones y
+        características que deberá cumplir el sistema para facilitar la publicación de reportes, la
+        interacción entre los usuarios y la recepción de información por parte de la dependencia
+        correspondiente.
+
+       1.2.​       Ámbito
+       Consiste en una plataforma inspirada en las redes sociales, para la comunidad universitaria
+        de la Universidad de Cartagena del campus Piedra de Bolívar. Su objetivo es facilitar la
+        publicación de reportes relacionados con fallas, daños e inconformidades en la
+        infraestructura del campus, permitiendo adjuntar evidencias, consultar publicaciones,
+        comentar y expresar apoyo mediante reacciones. Asimismo, la plataforma permitirá
+        identificar los reportes que generen mayor interés en la comunidad y notificar a la
+        dependencia correspondiente para que tenga conocimiento de las situaciones reportadas.
+
+       1.3.​       Definiciones, Acrónimos y Abreviaciones
+
+
+                             Red social                    plataforma digital, aplicaciones y sitios
+                                                           web que permiten a personas, grupos y
+                                                           organizaciones conectarse, comunicarse e
+                                                           intercambiar contenido en tiempo real
+
+                                 UI                        Interfaz de Usuario.
+
+
+
+                                                                                                       4
+                                UX                      Experiencia de Usuario.
+
+                                API                     Interfaz de Programación de
+                                                        Aplicaciones.
+
+                              SQL                       Structured Query Language (lenguaje de
+                                                        consulta de bases de datos). • XSS:
+                                                        Cross-Site Scripting (vulnerabilidad de
+                                                        seguridad web).
+
+                            Firebase                    Plataforma de desarrollo móvil de
+                                                        Google.
+
+                            Backend                     Servidores, las bases de datos y la lógica
+                                                        que procesa la información detrás de lo
+                                                        que ves.
+
+                           Frontend                     Lo que ve y toca el usuario en una página
+                                                        web o aplicación (los botones, los colores
+                                                        y los textos).
+
+
+
+
+      1.4.​       Referencias
+
+• ISO/IEC/IEEE 29148:2018 – Systems and software engineering — Requirements engineering.
+
+• ISO/IEC 25010:2011 – Systems and software engineering — Software product                  Quality
+Requirements and Evaluation (SQuaRE) — System and software quality models.
+
+• IEEE Std 830-1998 - IEEE Recommended Practice for Software Requirements Specifications.
+
+• PCI DSS (última versión vigente) - Payment Card Industry Data Security Standard.
+
+• ISO/IEC 27001:2013 - Information technology — Security techniques — Information security
+management systems — Requirements.1
+
+• Documento de Casos de Uso del Negocio de Failbook
+
+
+      1.5.​       Resumen Ejecutivo
+
+Este documento se encuentra organizado de la siguiente forma:
+
+
+     1.​ Introducción         En esta se concibe el propósito, alcance, definiciones, acrónimos
+                              referencias y una visión general del documento.
+
+     2.​ Descripción          Describe el contexto del producto, sus funciones a alto nivel, las
+         General)             características de los usuarios, las restricciones, suposiciones y
+
+
+
+                                                                                                     5
+                                dependencias, así como posibles requisitos futuros.
+
+      3.​ Requisitos            Detalla los requisitos funcionales, no funcionales (de calidad,
+          Específicos           rendimiento, seguridad, fiabilidad), y de interfaz (externas, de
+                                hardware y de comunicación).
+
+      4.​ Apéndices             Contiene información complementaria relevante para la
+                                comprensión y desarrollo de la aplicación.
+
+
+
+
+   2. Descripción General
+
+La plataforma propuesta busca ofrecer un espacio digital para que la comunidad universitaria de la
+Universidad de Cartagena del campus Piedra de Bolívar, pueda expresar inconformidades
+relacionadas con el estado de la infraestructura universitaria. La solución toma como referencia el
+funcionamiento de redes sociales como Facebook y X, permitiendo que los usuarios compartan
+publicaciones, adjunten evidencias, consulten reportes realizados por otros miembros de la
+comunidad, comenten y reaccionen a las situaciones expuestas.
+
+La plataforma también contempla la identificación de publicaciones que generen una participación
+significativa por parte de los usuarios, con el fin de notificar a la dependencia encargada de recibir
+estos reportes. De esta manera, se busca facilitar la comunicación entre la comunidad universitaria y
+la institución, promoviendo la participación y la visibilidad de las problemáticas relacionadas con
+las instalaciones del campus.
+
+El funcionamiento de la solución estará condicionado por factores como la disponibilidad de
+conexión a internet, el acceso de los usuarios a dispositivos compatibles, la protección de la
+información publicada y la disponibilidad de una dependencia institucional encargada de recibir las
+alertas.
+
+
+
+       2.1. ​   Especificación de Funcionalidades
+
+FailBook es una aplicación móvil nueva e independiente, con formato de foro o red social, para que
+cualquier miembro de la comunidad académica comunique las fallas estructurales del campus
+Piedra Bolívar de la Universidad de Cartagena. No forma parte de ningún sistema mayor
+preexistente, sino que centraliza un proceso que hoy suele depender de comunicaciones informales
+y dispersas.
+
+Sus funcionalidades principales son:
+
+
+
+                                                                                                    6
+    ●​ Reportar una falla (CUN-01): el Reportante publica la descripción, la ubicación y las
+       evidencias de la falla. La aplicación verifica los datos obligatorios, advierte sobre posibles
+       duplicados, registra el reporte con un identificador y una fecha, y entrega una constancia.
+    ●​ Consultar y complementar reportes (CUN-02): los reportes son visibles para la
+       comunidad, que puede agregar información adicional a cada uno, centralizada en el reporte
+       original.
+    ●​ Clasificar y remitir (CUN-03): el Gestor de reportes valida el reporte, determina el tipo de
+       falla y la prioridad, y lo remite a la dependencia receptora, que confirma su recepción. La
+       reparación de la falla queda fuera del alcance.
+
+La aplicación interactúa con los siguientes componentes y entornos externos:
+
+Dispositivo móvil: FailBook se instala y ejecuta en el teléfono del usuario, y usa su cámara y
+galería para capturar o adjuntar las evidencias.
+
+Servidor y base de datos: almacenan los reportes (descripción, ubicación, fecha, estado, tipo de
+falla y prioridad), la información complementaria, las remisiones, las evidencias y los catálogos de
+ubicaciones, tipos de falla y dependencias, lo que da trazabilidad a cada reporte.
+
+Conexión a internet: la publicación y consulta de reportes requieren conectividad con el servidor.
+
+Dependencias receptoras: unidades de la Universidad que reciben los reportes remitidos. Su
+gestión interna no forma parte de la aplicación.
+
+      2.2. Características de los usuarios:
+                                      Tabla. Personal Involucrado
+          Nombre:                       Reportante
+          Rol:                          Usuario que identifica y reporta fallas de
+                                        infraestructura
+          Perfil Profesional:           Estudiante universitario o docente de la sede
+                                        Piedra Bolívar
+          Responsabilidad:              Publicar reportes con descripción, ubicación y
+                                        evidencias de la falla. Aportar información
+                                        complementaria a reportes existentes.
+          Información de contacto:      Correo institucional
+
+
+
+
+          Nombre:                       Gestor de reportes
+          Rol:                          Encargado interno de la gestión de reportes
+          Perfil Profesional:           Personal de la Universidad con conocimientos
+                                        básicos sobre infraestructura y manejo de
+                                        aplicaciones móviles
+          Responsabilidad:              Validar los reportes recibidos, descartar los
+                                        falsos, determinar el tipo de falla y la prioridad,
+                                        y remitirlos a la dependencia receptora.
+          Información de contacto:      Correo institucional
+
+
+
+
+                                                                                                     7
+         Nombre:                       Dependencia receptora
+         Rol:                          Oficina que recibe los reportes remitidos
+         Perfil Profesional:           Oficina de la Universidad de Cartagena con
+                                       competencia para gestionar el reporte de la falla
+                                       y darle resolución.
+         Responsabilidad:              Recibir los reportes remitidos y confirmar su
+                                       recepción para su posterior gestión.
+         Información de contacto:      Correo institucional de la dependencia
+
+
+
+     2.3. ​   Supuestos y Dependencias
+      Se supone que los miembros de la comunidad universitaria de la Universidad de
+      Cartagena contarán con acceso a internet y dispositivos que les permitan utilizar la
+      plataforma. Asimismo, se considera que los usuarios tendrán conocimientos básicos para
+      navegar por una aplicación web y realizar publicaciones, comentarios y reacciones. La
+      viabilidad del sistema dependerá de la disponibilidad de servicios de alojamiento, una
+      base de datos para almacenar las publicaciones y sus comentarios, y un servicio de
+      almacenamiento de archivos que permita subir y consultar imágenes como evidencia de
+      las fallas reportadas. También se requerirán mecanismos de autenticación y protección
+      de la información. Finalmente, el funcionamiento de la plataforma dependerá de la
+      disponibilidad de estos servicios tecnológicos y de una conexión estable a internet.
+
+     2.4 Restricciones
+
+
+      Restricción                                        Descripción
+
+
+
+Plataforma de acceso        FailBook es exclusivamente una aplicación móvil. No se contempla
+                            en esta versión una versión web ni de escritorio.
+
+
+
+Sistemas operativos         La aplicación debe funcionar en las versiones vigentes del sistema
+                            operativo Android.
+
+
+
+Requisitos de hardware      Para adjuntar evidencias, el dispositivo debe tener acceso a galería de
+                            imágenes. Sin ello, el reporte solo podrá enviarse con descripción y
+
+
+
+
+                                                                                                      8
+                          ubicación.
+
+
+
+Conectividad              FailBook no contempla modo sin conexión. La publicación y
+obligatoria               consulta de reportes requieren conexión activa a internet con el
+                          servidor.
+
+
+
+Alcance geográfico        El sistema solo recibe reportes de fallas ubicadas en espacios del
+                          campus Piedra Bolívar de la Universidad de Cartagena. Los reportes
+                          de otras sedes no se contemplan.
+
+
+
+Alcance funcional         La aplicación cubre el proceso hasta la remisión del reporte y la
+                          confirmación de su recepción. La reparación de la falla y el cierre
+                          definitivo de la incidencia quedan fuera de su alcance.
+
+
+
+Cumplimiento              El sistema debe cumplir la normativa colombiana de protección de
+normativo de              datos personales, incluyendo la Ley 1581 de 2012, dado que gestiona
+protección de datos       información asociada a quien reporta.
+
+
+
+Escalabilidad inicial     FailBook está diseñado para una sola sede. No se garantiza su
+                          rendimiento con múltiples sedes o volúmenes de usuarios propios de
+                          otras instituciones.
+
+
+
+Idioma                    La interfaz estará disponible únicamente en español en esta versión.
+
+
+
+Restricciones de diseño   El desarrollo debe realizarse con las tecnologías definidas por el
+tecnológico               equipo. Cualquier cambio en el stack acordado requerirá revisión y
+                          aprobación formal del documento de requisitos.
+
+
+
+
+                                                                                                 9
+    3. Especificación de Requerimientos
+       3.1. ​   Requisitos Funcionales
+        En esta sección se describen los requerimientos funcionales de Failbook, derivados de los
+        casos de uso del negocio CUN-01 (Reportar fallas de infraestructura), CUN-02 (Aportar
+        información o respaldo a un reporte), CUN-03 (Clasificar y remitir un reporte de falla),
+        CUN-04 (Acreditar la pertenencia a la comunidad universitaria) y CUN-05 (Mantener
+        informados a los interesados sobre la situación de un reporte), así como de las reglas del
+        negocio y del diagrama de clases definidos previamente. Cada requerimiento se identifica
+        con un código único y se especifica con su nombre, el proceso al que pertenece, una
+        descripción del comportamiento esperado del sistema y su prioridad (Alta, Media o Baja).
+        Las descripciones se redactan con el nivel de detalle necesario para que los diseñadores
+        puedan elaborar un diseño apropiado, los programadores comprendan la funcionalidad que
+        deben construir y los probadores puedan formular un plan de pruebas adecuado. Estos
+        requerimientos no corresponden a transacciones de un framework transaccional, por lo que
+        se describen de forma individual en esta sección.
+
+
+
+                        Especificación de Requisitos Funcionales (ERS)
+
+         Identificador del requisito      RF-01
+         Nombre del requisito             Solicitar datos del reporte
+         Proceso                          CUN-01
+                                          El sistema debe solicitar al Reportante la
+         Descripción del requisito
+                                          descripción, la ubicación y las evidencias de la
+                                          falla, indicando cuáles son obligatorios.
+         Prioridad                        Alta
+​
+
+         Identificador del requisito      RF-02
+         Nombre del requisito             Recibir datos del reporte
+         Proceso                          CUN-01
+                                          El sistema debe recibir la información
+         Descripción del requisito
+                                          suministrada y mantenerla asociada al reporte en
+                                          elaboración.
+         Prioridad                        Alta
+​
+
+         Identificador del requisito      RF-03
+         Nombre del requisito             Confirmar envío del reporte
+         Proceso                          CUN-01
+                                          El sistema debe permitir al Reportante
+         Descripción del requisito
+                                          confirmar el envío del reporte.
+         Prioridad                        Alta
+
+
+
+
+                                                                                                10
+    Identificador del requisito   RF-04
+    Nombre del requisito          Validar campos obligatorios
+    Proceso                       CUN-01
+                                  El sistema debe verificar que los datos
+    Descripción del requisito
+                                  obligatorios estén diligenciados. Si falta alguno,
+                                  debe indicar cuáles y solicitar completarlos.
+    Prioridad                     Alta
+​
+
+    Identificador del requisito   RF-05
+    Nombre del requisito          Validar ubicación
+    Proceso                       CUN-01
+                                  El sistema debe verificar que la ubicación
+    Descripción del requisito
+                                  identifique un espacio de la sede. Si no, debe
+                                  solicitar precisarla.
+    Prioridad                     Alta
+​
+
+    Identificador del requisito   RF-06
+    Nombre del requisito          Detectar posible duplicidad
+    Proceso                       CUN-01
+                                  El sistema debe comprobar si existe un reporte
+    Descripción del requisito
+                                  registrado aparentemente relacionado con la
+                                  misma falla.
+    Prioridad                     Media
+​
+
+    Identificador del requisito   RF-07
+    Nombre del requisito          Gestionar decisión ante posible duplicado
+    Proceso                       CUN-01
+                                  El sistema debe informar al Reportante del
+    Descripción del requisito
+                                  reporte existente y permitirle mantener el suyo
+                                  (queda vinculado como “posible duplicado”) o
+                                  desistir.
+    Prioridad                     Media
+
+
+    Identificador del requisito   RF-08
+    Nombre del requisito          Registrar el reporte
+    Proceso                       CUN-01
+                                  El sistema debe registrar el reporte con un
+    Descripción del requisito
+                                  identificador único e inmutable y una fecha de
+                                  registro, asociado al Reportante.
+    Prioridad                     Alta
+
+
+                                                                                       11
+​
+
+    Identificador del requisito   RF-09
+    Nombre del requisito          Emitir constancia de registro
+    Proceso                       CUN-01
+                                  El sistema debe entregar al Reportante una
+    Descripción del requisito
+                                  constancia con el identificador del reporte.
+    Prioridad                     Media
+
+
+    Identificador del requisito   RF-10
+    Nombre del requisito          Cancelar el envío del reporte
+    Proceso                       CUN-01
+                                  El sistema debe permitir al Reportante
+    Descripción del requisito
+                                  abandonar el proceso sin que se registre el
+                                  reporte ni se emita constancia.
+    Prioridad                     Baja
+
+
+    Identificador del requisito   RF-11
+    Nombre del requisito          Restringir acceso a la comunidad universitaria
+    Proceso                       CUN-04
+                                  El sistema debe permitir registrar reportes,
+    Descripción del requisito
+                                  comentar y reaccionar solo a usuarios
+                                  autenticados con cuenta institucional
+    Prioridad                     Alta
+
+
+    Identificador del requisito   RF-12
+    Nombre del requisito          Consultar reportes
+    Proceso                       CUN-02
+                                  El sistema debe mostrar al Reportante los
+    Descripción del requisito
+                                  reportes de fallas de infraestructura disponibles.
+    Prioridad                     Media
+
+
+    Identificador del requisito   RF-13
+    Nombre del requisito          Visualizar detalles del reporte
+    Proceso                       CUN-02
+                                  El sistema debe presentar el contenido de un
+    Descripción del requisito
+                                  reporte seleccionado, sus comentarios y su
+                                  conteo de reacciones
+    Prioridad                     Media
+
+
+
+
+                                                                                       12
+Identificador del requisito   RF-14
+Nombre del requisito          Redactar comentario
+Proceso                       CUN-02
+                              El sistema debe habilitar un mecanismo para
+Descripción del requisito
+                              que el Reportante redacte un comentario sobre
+                              un reporte.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-15
+Nombre del requisito          Validar contenido del comentario
+Proceso                       CUN-02
+                              El sistema debe impedir enviar un comentario
+Descripción del requisito
+                              vacío y solicitar que se introduzca contenido.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-16
+Nombre del requisito          Asociar comentario al reporte
+Proceso                       CUN-02
+                              El sistema debe asociar el comentario a un único
+Descripción del requisito
+                              reporte previamente registrado y dejarlo
+                              disponible para consulta.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-17
+Nombre del requisito          Cancelar comentario
+Proceso                       CUN-02
+                              El sistema debe permitir al Reportante cancelar
+Descripción del requisito
+                              la operación sin enviar el comentario.
+Prioridad                     Baja
+
+
+Identificador del requisito   RF-18
+Nombre del requisito          Reintentar ante fallo de guardado
+Proceso                       CUN-02
+                              El sistema debe informar al Reportante si falla
+Descripción del requisito
+                              el guardado y permitirle intentarlo de nuevo.
+Prioridad                     Baja
+
+
+Identificador del requisito   RF-19
+Nombre del requisito          Recibir reporte para gestión
+
+
+                                                                                 13
+Proceso                       CUN-03
+                              El sistema debe poner a disposición del Gestor
+Descripción del requisito
+                              de reportes cada reporte registrado, con su
+                              identificador y fecha de recepción.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-20
+Nombre del requisito          Visualizar información del reporte
+Proceso                       CUN-03
+                              El sistema debe permitir al Gestor revisar la
+Descripción del requisito
+                              ubicación, la descripción y las evidencias del
+                              reporte.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-21
+Nombre del requisito          Validar veracidad e integridad
+Proceso                       CUN-03
+                              El sistema debe permitir al Gestor validar el
+Descripción del requisito
+                              reporte y marcarlo como válido.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-22
+Nombre del requisito          Descartar reportes no procedentes
+Proceso                       CUN-03
+                              El sistema debe permitir al Gestor descartar
+Descripción del requisito
+                              reportes falsos, improcedentes o duplicados, sin
+                              remitirlos indicando el motivo del descarte.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-23
+Nombre del requisito          Determinar tipo de falla
+Proceso                       CUN-03
+                              El sistema debe permitir al Gestor asignar el
+Descripción del requisito
+                              tipo de falla y registrar la clasificación.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-24
+Nombre del requisito          Asignar prioridad
+Proceso                       CUN-03
+
+
+
+                                                                                 14
+                              El sistema debe permitir al Gestor asignar una
+Descripción del requisito
+                              prioridad al reporte.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-25
+Nombre del requisito          Ordenar reportes por prioridad
+Proceso                       CUN-03
+                              El sistema debe ordenar los reportes según su
+Descripción del requisito
+                              prioridad para determinar el orden de remisión.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-26
+Nombre del requisito          Identificar dependencia receptora
+Proceso                       CUN-03
+                              Aclarar “determinar la dependencia a partir del
+Descripción del requisito
+                              tipo de falla” como derivación automática (el
+                              Gestor no la elige libremente).
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-27
+Nombre del requisito          Remitir el reporte
+Proceso                       CUN-03
+                              El sistema debe enviar el reporte a la
+Descripción del requisito
+                              dependencia receptora correspondiente solo
+                              después de haber sido validado, clasificado y
+                              priorizado.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-28
+Nombre del requisito          Confirmar recepción
+Proceso                       CUN-03
+                              El sistema debe permitir a la Dependencia
+Descripción del requisito
+                              receptora confirmar la recepción del reporte.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-29
+Nombre del requisito          Actualizar estado del reporte
+Proceso                       CUN-03
+
+
+
+
+                                                                                15
+                              El estado debe cubrir la secuencia completa:
+Descripción del requisito
+                              Registrado, En revisión, Validado, Clasificado,
+                              Remitido, Recibido y Descartado
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-30
+Nombre del requisito          Consultar reporte clasificado
+Proceso                       CUN-03
+                              El sistema debe permitir al Gestor y a la
+Descripción del requisito
+                              Dependencia receptora consultar el estado, el
+                              tipo de falla y la prioridad junto con la
+                              información original.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-31
+Nombre del requisito          Reaccionar a un reporte
+Proceso                       CUN-02
+                              El sistema debe permitir al usuario autenticado
+Descripción del requisito
+                              con cuenta institucional reaccionar a un reporte
+                              publicado con "me gusta" o "no me gusta".
+Prioridad                     Media
+
+
+Identificador del requisito   RF-32
+Nombre del requisito          Limitar la reacción por usuario
+Proceso                       CUN-02
+                              El sistema debe permitir una sola reacción por
+Descripción del requisito
+                              usuario en cada reporte, y permitirle cambiarla
+                              por la opuesta o retirarla.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-33
+Nombre del requisito          Mostrar el conteo de reacciones
+Proceso                       CUN-02
+                              El sistema debe mostrar la cantidad de "me
+Descripción del requisito
+                              gusta" y "no me gusta" de cada reporte en el
+                              listado y en el detalle, sin revelar quién
+                              reaccionó.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-34
+
+
+                                                                                 16
+Nombre del requisito          Identificar reportes que alcanzan el umbral de
+                              "me gusta"
+Proceso                       CUN-03
+                              El sistema debe identificar los reportes cuyo
+Descripción del requisito
+                              número de ‘me gusta’ alcance el umbral N
+                              definido y ponerlos en la cola de revisión del
+                              Gestor (estado En revisión). Los ‘no me gusta’
+                              no se restan.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-35
+Nombre del requisito          Registrar cuenta institucional
+Proceso                       CUN-04
+                              El sistema debe permitir a un integrante de la
+Descripción del requisito
+                              comunidad universitaria crear una cuenta con su
+                              correo institucional, previa autorización del
+                              tratamiento de sus datos personales.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-36
+Nombre del requisito          Validar correo institucional
+Proceso                       CUN-04
+                              El sistema debe verificar que el correo
+Descripción del requisito
+                              pertenezca al dominio institucional de la
+                              Universidad de Cartagena y que no esté
+                              asociado a otra cuenta.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-37
+Nombre del requisito          Verificar el correo institucional
+Proceso                       CUN-04
+                              El sistema debe activar la cuenta solo después
+Descripción del requisito
+                              de que el usuario confirme su correo dentro de
+                              la vigencia de la confirmación, y permitir
+                              reenviarla si venció.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-38
+Nombre del requisito          Autenticar usuario
+Proceso                       CUN-04
+
+
+
+                                                                                17
+                              El sistema debe permitir iniciar sesión con
+Descripción del requisito
+                              correo institucional y contraseña a los usuarios
+                              con cuenta activa, sin revelar cuál dato es
+                              incorrecto si falla, y mantener la sesión.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-39
+Nombre del requisito          Actualizar datos de la cuenta
+Proceso                       CUN-04
+                              El sistema debe permitir al usuario autenticado
+Descripción del requisito
+                              modificar los datos editables de su cuenta
+                              (nombre y contraseña), sin permitir cambiar el
+                              correo institucional.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-40
+Nombre del requisito          Validar datos de la cuenta
+Proceso                       CUN-04
+                              El sistema debe validar y sanear los datos
+Descripción del requisito
+                              modificados, rechazar los vacíos o inválidos y
+                              exigir la contraseña actual para cambiar la
+                              contraseña.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-41
+Nombre del requisito          Consultar novedades de mis reportes
+Proceso                       CUN-05
+                              El sistema debe permitir al Reportante consultar,
+Descripción del requisito
+                              en un solo lugar, las novedades de los reportes
+                              que publicó: cambios de etapa, nuevos aportes
+                              de la comunidad y niveles de respaldo
+                              alcanzados, de la más reciente a la más antigua,
+                              marcando como leídas las consultadas.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-42
+Nombre del requisito          Generar alerta por alta participación
+Proceso                       CUN-05
+                              El sistema debe generar una alerta cuando la
+Descripción del requisito
+                              suma de reacciones de apoyo y comentarios de
+
+
+
+                                                                                  18
+                              un reporte supere el umbral de alta participación
+                              definido, una sola vez por nivel y por reporte,
+                              sin cambiar el estado del reporte.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-43
+Nombre del requisito          Consultar alertas de alta participación
+Proceso                       CUN-05
+                              El sistema debe permitir al Gestor de reportes, y
+Descripción del requisito
+                              a la Dependencia receptora solo para los
+                              reportes remitidos a ella, consultar las alertas de
+                              alta participación y marcarlas como atendidas.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-44
+Nombre del requisito          Enviar a revisión un reporte manualmente
+Proceso                       CUN-03
+                              El sistema debe permitir al Gestor de reportes
+Descripción del requisito
+                              marcar un reporte para revisión sin esperar al
+                              umbral de apoyo, y poner en la cola de revisión
+                              todo reporte que alcance dicho umbral.
+Prioridad                     Media
+
+
+Identificador del requisito   RF-45
+Nombre del requisito          Registrar el motivo del descarte
+Proceso                       CUN-03
+                              El sistema debe exigir al Gestor de reportes
+Descripción del requisito
+                              indicar el motivo al descartar un reporte y
+                              conservarlo asociado al reporte.
+Prioridad                     Alta
+
+
+Identificador del requisito   RF-46
+Nombre del requisito          Alertar la falta de confirmación de recepción
+Proceso                       CUN-03
+                              El sistema debe alertar al Gestor de reportes
+Descripción del requisito
+                              cuando un reporte remitido no sea confirmado
+                              por la Dependencia receptora dentro del plazo
+                              definido.
+Prioridad                     Baja
+
+
+
+
+                                                                                    19
+      3.2. ​   Requerimientos no Funcionales
+       Los requerimientos no funcionales especifican las cualidades que debe exhibir FailBook, es
+       decir, cómo debe comportarse el sistema, y no las funciones que ejecuta, que se detallan en
+       la sección 3.1. Se organizan según las características del modelo de calidad del producto de
+       la norma ISO/IEC 25010:2023 y se redactan conforme a ISO/IEC/IEEE 29148:2018: cada
+       requisito expresa una sola exigencia, incluye una medida objetiva y un criterio de
+       verificación. Los valores numéricos corresponden a las metas de la versión inicial del
+       sistema. El método de verificación puede ser inspección, análisis, demostración o prueba.
+
+
+3.2.1 Requisitos de rendimiento (eficiencia de desempeño)
+
+
+ Código                         Requisito                         Descripción
+
+
+
+ RNF-01                         Tiempo de consulta de reportes    El sistema debe mostrar la
+                                                                  primera página del listado de
+                                                                  reportes (20 reportes) en un
+                                                                  máximo de 3 segundos, y el
+                                                                  detalle de un reporte en un
+                                                                  máximo de 2 segundos, con
+                                                                  una conexión de al menos 5
+                                                                  Mbps.
+
+
+
+ RNF-02                         Tiempo de registro del reporte    El sistema debe mostrar la
+                                                                  constancia de registro en un
+                                                                  máximo de 5 segundos desde
+                                                                  que el Reportante confirma el
+                                                                  envío, para un reporte de
+                                                                  referencia con descripción,
+                                                                  ubicación y 3 imágenes, con
+                                                                  una conexión de al menos 5
+                                                                  Mbps.
+
+
+
+ RNF-03                         Capacidad       de     usuarios El sistema debe soportar 200
+                                concurrentes                    usuarios            concurrentes
+                                                                consultando y publicando
+                                                                reportes, sin que los tiempos de
+                                                                RNF-01 y RNF-02 aumenten
+                                                                más del 20 % y con una tasa de
+                                                                errores de servidor inferior al 1
+
+
+
+
+                                                                                                20
+                                                                  %.
+
+
+
+ RNF-04                           Eficiencia en el uso de datos   Antes del envío, el sistema
+                                  móviles                         debe comprimir cada imagen
+                                                                  adjunta a un tamaño máximo
+                                                                  de 1,5 MB, conservando una
+                                                                  resolución mínima de 1024
+                                                                  píxeles en su lado mayor.
+
+
+
+3.2.2. Requisitos de usabilidad (capacidad de interacción)
+
+
+ Código                           Requisito                       Descripción
+
+
+
+ RNF-05                           Facilidad de aprendizaje        Un usuario del grupo objetivo
+                                                                  que usa FailBook por primera
+                                                                  vez, sin capacitación previa,
+                                                                  debe poder publicar un reporte
+                                                                  completo en un máximo de 3
+                                                                  minutos.
+
+
+
+ RNF-06                           Claridad de los mensajes de Todo mensaje de validación o
+                                  validación                  error debe estar en español,
+                                                              indicar qué dato requiere
+                                                              corrección y cómo corregirlo,
+                                                              sin códigos ni términos
+                                                              técnicos.
+
+
+
+ RNF-07                           Accesibilidad visual y táctil   La interfaz debe tener un
+                                                                  contraste mínimo de 4,5:1 en el
+                                                                  texto normal (WCAG 2.1,
+                                                                  nivel AA), elementos táctiles
+                                                                  de al menos 48 × 48 dp y
+                                                                  respetar el tamaño de fuente
+                                                                  configurado en el dispositivo.
+
+
+
+3.2.3. Requisitos de fiabilidad
+
+
+
+
+                                                                                               21
+ Código                          Requisito                       Descripción
+
+
+
+ RNF-08                          Disponibilidad del servicio     El     servicio   debe     estar
+                                                                 disponible al menos el 99 % del
+                                                                 tiempo      de   cada      mes,
+                                                                 excluyendo      mantenimientos
+                                                                 programados notificados con al
+                                                                 menos       24    horas      de
+                                                                 anticipación.
+
+
+
+ RNF-09                          Respaldo y recuperación de la El sistema debe realizar copias
+                                 información                   de     seguridad   automáticas
+                                                               diarias    y     permitir    la
+                                                               recuperación con una pérdida
+                                                               máxima de 24 horas de datos y
+                                                               un restablecimiento en un
+                                                               máximo de 8 horas.
+
+
+
+
+3.2.4. Requisitos de seguridad
+
+
+
+
+ Código                          Requisito                       Descripción
+
+
+
+ RNF-10                          Autenticación    con    cuenta Las cuentas deben asociarse a
+                                 institucional                  un correo institucional de la
+                                                                Universidad         verificado
+                                                                mediante confirmación
+
+
+
+
+                                                                                               22
+RNF-11   Control de acceso por roles        El sistema debe restringir las
+                                            funciones según el rol: solo el
+                                            Gestor de reportes puede
+                                            clasificar, asignar prioridad y
+                                            remitir reportes; el Reportante
+                                            no puede modificar reportes ni
+                                            información ajenos; y la
+                                            dependencia receptora solo
+                                            puede acceder a los reportes
+                                            que le fueron remitidos. un
+                                            usuario solo puede modificar
+                                            los datos de su propia cuenta,
+                                            las cuentas del Gestor y de la
+                                            Dependencia son provistas por
+                                            la Universidad.
+
+
+
+RNF-12   Cifrado de la información          Toda comunicación entre la
+                                            aplicación y el servidor debe
+                                            estar cifrada con TLS 1.2 o
+                                            superior, y los datos personales
+                                            almacenados      deben     estar
+                                            cifrados en reposo.
+
+
+
+RNF-13   Integridad y trazabilidad de los   El identificador y la fecha de
+         reportes                           registro de un reporte no deben
+                                            poder modificarse tras su
+                                            asignación, y el sistema debe
+                                            conservar una bitácora con el
+                                            usuario, la fecha y la hora de
+                                            cada cambio de estado del
+                                            reporte, de cada modificación
+                                            de su contenido, de cada
+                                            reacción registrada y de cada
+                                            modificación de los datos de
+                                            una cuenta.
+
+
+
+RNF-14   Protección frente a entradas       El sistema debe validar y
+         maliciosas                         sanear todo texto ingresado por
+                                            los usuarios y validar el tipo y
+                                            el tamaño de los archivos
+                                            adjuntos,     para      impedir
+                                            inyección SQL, XSS y la carga
+
+
+
+                                                                          23
+                                                               de archivos no permitidos.
+
+
+
+ RNF-15                       Autorización       para      el Antes de recolectar datos
+                              tratamiento de datos personales personales, el sistema debe
+                                                              informar las finalidades del
+                                                              tratamiento,      presentar    la
+                                                              política de tratamiento de datos
+                                                              de la Universidad y obtener la
+                                                              autorización previa, expresa e
+                                                              informada        del     usuario,
+                                                              conforme a la Ley 1581 de
+                                                              2012 y el Decreto 1074 de
+                                                              2015. La política debe poder
+                                                              consultarse      en     cualquier
+                                                              momento desde la aplicación.
+
+
+
+ RNF-16                       Minimización      de     datos   Las vistas públicas de un
+                              personales expuestos             reporte y de sus comentarios no
+                                                               deben exponer datos de
+                                                               contacto del Reportante; esos
+                                                               datos solo deben ser visibles
+                                                               para el Gestor de reportes. Las
+                                                               vistas    públicas    de     las
+                                                               reacciones deben mostrar sólo
+                                                               el conteo, sin revelar quién
+                                                               reaccionó.
+
+
+
+ RNF-17                       Eliminación de metadatos de El sistema debe eliminar los
+                              evidencias                  metadatos (ubicación GPS,
+                                                          dispositivo, fecha de captura)
+                                                          de toda imagen adjunta antes de
+                                                          almacenarla
+
+
+
+
+3.2.5. Requisitos de compatibilidad y mantenibilidad
+
+
+ Código                       Requisito                        Descripción
+
+
+
+
+                                                                                             24
+RNF-18                              Compatibilidad con versiones     La aplicación debe funcionar en
+                                    y pantallas de Android           Android 8.0 (API 26) o
+                                                                     superior y en pantallas de 5 a
+                                                                     6,7 pulgadas, sin pérdida de
+                                                                     funcionalidad ni elementos
+                                                                     truncados.
+
+
+
+RNF-19                              Mantenibilidad del código        El código debe mantenerse bajo
+                                                                     control    de   versiones    y
+                                                                     organizarse    en     módulos
+                                                                     independientes por función
+                                                                     (reportes,        información
+                                                                     complementaria, gestión), de
+                                                                     modo que un cambio en un
+                                                                     módulo no exija modificar los
+                                                                     demás.
+
+
+
+
+        3.3. ​   Interfaces
+​        3.3.1. Interfaz de Usuario (UI)
+
+    Código        Requisito                                     Descripción
+
+
+
+UI-01        Consistencia visual      La interfaz debe mantener una presentación visual uniforme,
+                                      con colores, tipografías, iconos y componentes consistentes en
+                                      todas las secciones de la plataforma.
+
+
+
+UI-02        Diseño responsivo        La plataforma debe adaptarse a diferentes tamaños de pantalla
+                                      y resoluciones, permitiendo su uso desde computadores de
+                                      escritorio, portátiles, tabletas y teléfonos móviles.
+
+
+
+UI-03        Navegación intuitiva     La interfaz debe permitir que los usuarios accedan fácilmente a
+                                      las publicaciones, comentarios, reacciones y opciones para
+                                      crear reportes de fallas de infraestructura.
+
+
+
+
+                                                                                                      25
+UI-04   Retroalimentación al   El sistema debe mostrar mensajes claros sobre el resultado de
+        usuario                las acciones realizadas, como la publicación exitosa de un
+                               reporte, la carga de una imagen o la aparición de un error.
+
+
+
+UI-05   Validación de          La interfaz debe validar los campos de los formularios antes de
+        entradas               enviar la información, indicando los campos obligatorios
+                               vacíos o que contengan datos no válidos.
+
+
+
+UI-06   Creación de            La interfaz debe proporcionar un formulario que permita
+        publicaciones          redactar reportes de fallas de infraestructura, adjuntar imágenes
+                               y completar la información necesaria antes de publicar.
+
+
+
+UI-07   Visualización de       La interfaz debe presentar las publicaciones de forma
+        publicaciones          organizada, mostrando su contenido, imágenes adjuntas,
+                               comentarios y reacciones disponibles.
+
+
+
+UI-08   Interacción con        La interfaz debe permitir a los usuarios comentar y reaccionar
+        publicaciones          a las publicaciones, mostrando visualmente las interacciones
+                               realizadas.
+
+
+
+UI-09   Perfil institucional   La interfaz debe disponer de una vista exclusiva para el usuario
+                               institucional autorizado, desde la cual pueda consultar las
+                               publicaciones que cumplan los criterios de relevancia
+                               establecidos y visualizar las notificaciones recibidas.
+
+
+
+UI-10   Validación de          La interfaz debe informar al usuario cuando una imagen no
+        imágenes               cumpla los formatos o límites de tamaño permitidos, indicando
+                               cómo corregir el problema.
+
+
+
+UI-11   Autorización de        La interfaz debe presentar, antes del registro, las finalidades del
+        datos personales       tratamiento y la política de datos, y exigir la aceptación
+                               expresa del usuario. La política debe poder consultarse desde la
+                               aplicación.
+
+
+
+
+                                                                                                26
+UI-12      Registro e inicio de       La interfaz debe ofrecer formularios de registro e inicio de
+           sesión                     sesión que indiquen los campos obligatorios, el formato del
+                                      correo institucional y los errores sin términos técnicos.
+
+
+
+UI-13      Gestión de la cuenta       La interfaz debe permitir consultar y modificar los datos
+                                      editables de la cuenta, mostrando el correo institucional como
+                                      dato no editable.
+
+
+
+        3.3.2. Interfaz de Hardware (HW)
+Código         Restricción                                     Descripción
+
+HW-01      Compatibilidad con        La plataforma debe permitir el acceso desde teléfonos móviles y
+           dispositivos móviles      tabletas con sistemas operativos compatibles y navegadores web
+                                     actualizados.
+
+HW-02      Acceso al sistema         La plataforma debe permitir que los usuarios seleccionen
+           de archivos               imágenes almacenadas en sus dispositivos para adjuntarlas a las
+                                     publicaciones.
+
+HW-03      Conectividad de red       Los dispositivos utilizados deben contar con conexión a internet
+                                     para acceder a la plataforma, enviar publicaciones y consultar la
+                                     información almacenada.
+
+
+        3.3.3. Interfaz de Software (SW)
+
+
+
+Código            Requisito                                      Descripción
+
+
+
+SW-01      Integración con la base      La plataforma debe comunicarse con una base de datos para
+           de datos                     almacenar y consultar la información de usuarios,
+                                        publicaciones, comentarios y reacciones.
+
+
+
+SW-02      Servicio de                  El sistema debe utilizar un mecanismo de almacenamiento
+           almacenamiento de            de archivos para guardar las imágenes adjuntas a las
+           imágenes                     publicaciones y permitir su consulta posterior.
+
+
+
+SW-03      Servicio de                  La plataforma debe disponer de un mecanismo de
+           autenticación                autenticación que permita identificar a los usuarios y
+
+
+
+                                                                                                       27
+                                     controlar su acceso según los permisos asignados.
+
+
+
+ SW-04     Gestión de alertas        El sistema debe contar con un mecanismo de gestión de
+           internas                  alertas internas dentro de la aplicación para informar al
+                                     gestor de reportes sobre las publicaciones que cumplan los
+                                     criterios de relevancia establecidos.
+
+
+
+ SW-05     Comunicación entre        Los componentes de la plataforma deben intercambiar
+           componentes               información mediante mecanismos definidos, garantizando
+                                     la correcta creación, consulta y actualización de las
+                                     publicaciones y sus interacciones.
+
+
+
+ SW-06     Validación y protección   El sistema debe validar la información recibida en el
+           de datos                  servidor y proteger los datos almacenados frente a accesos o
+                                     modificaciones no autorizados.
+
+
+
+ SW-07     Servicio de correo        El sistema debe contar con un servicio de envío de correos
+           electrónico               para remitir al correo institucional del usuario la
+                                     confirmación de su cuenta.
+
+
+
+ SW-08     Actualización en tiempo   El sistema debe permitir que los reportantes consulten,
+           real de reacciones        mediante un icono de campana dentro de la aplicación, la
+                                     cantidad de personas que han reaccionado a cada una de sus
+                                     publicaciones. Esta información debe actualizarse en tiempo
+                                     real, sin necesidad de generar ni enviar una notificación
+                                     nueva por cada reacción recibida.
+
+
+
+      3.4 Restricciones de Diseño
+
+Esta sección define las limitaciones técnicas y arquitectónicas que el equipo de desarrollo debe
+respetar durante la construcción de FailBook, independientemente de las decisiones de diseño que
+se tomen en cada etapa del proyecto.
+
+ Código        Restricción                                 Descripción
+
+
+
+
+                                                                                                   28
+ RD01      Arquitectura móvil      FailBook debe desarrollarse como una aplicación móvil,
+                                   descartando una arquitectura de aplicación web o de escritorio.
+                                   La lógica de presentación debe operar en el dispositivo y la
+                                   lógica de negocio y el acceso a datos en el servidor.
+
+
+ RD02      Arquitectura            La aplicación no debe almacenar de forma permanente los
+           cliente-servidor        reportes en el dispositivo. Toda la información operativa debe
+                                   persistir en el servidor y consultarse mediante servicios de
+                                   comunicación definidos.
+
+ RD03      Base de datos           El sistema debe utilizar un motor de base de datos definido por
+                                   el equipo para la persistencia de reportes, información
+                                   complementaria, remisiones y catálogos. Los archivos de
+                                   evidencia deben almacenarse asociados a su reporte.
+
+ RD04      Protocolo de            Toda comunicación entre la aplicación y el servidor debe
+           comunicación            realizarse únicamente mediante HTTPS. El uso de HTTP sin
+           seguro                  cifrado queda prohibido en cualquier entorno de producción.
+
+ RD05      Separación de           El diseño debe diferenciar los perfiles de Reportante, Gestor de
+           perfiles                reportes y Entidad receptora, de modo que las vistas y servicios
+                                   de cada uno estén separados y protegidos. Ningún Reportante
+                                   debe acceder a funciones de clasificación, remisión o gestión.
+
+
+ RD06      Consistencia con el     El diseño debe respetar las clases y reglas definidas en el
+           modelo del negocio      modelo de casos de uso del negocio (reporte, ubicación, tipo de
+                                   falla, remisión, comentario y dependencia receptora),
+                                   incluyendo el identificador único y la fecha de registro de cada
+                                   reporte.
+
+ RD07      Compatibilidad          El diseño de la interfaz debe adaptarse a distintos tamaños de
+           móvil                   pantalla de teléfonos inteligentes y funcionar en las versiones de
+                                   sistema operativo móvil definidas por el equipo.
+
+ RD08      Tecnologías             Los lenguajes, frameworks, herramientas de desarrollo y
+           definidas por el        servicios del stack deben acordarse y documentarse al inicio del
+           equipo                  proyecto. Cualquier cambio posterior requerirá aprobación
+                                   formal.
+
+
+
+       3.5 Atributos del Sistema
+
+Esta sección describe las características de calidad globales que debe exhibir FailBook como
+sistema, más allá de los requisitos funcionales y no funcionales específicos. Estos atributos son los
+pilares sobre los que se sustenta la confianza de la comunidad universitaria en la aplicación.
+
+
+
+                                                                                                     29
+Código      Atributo                                   Descripción
+
+AT01     Seguridad        FailBook debe garantizar la confidencialidad, integridad y
+                          disponibilidad de la información que gestiona, incluyendo los
+                          reportes, las evidencias y los datos personales de quienes reportan,
+                          cumpliendo con la Ley 1581 de 2012 vigente en Colombia.
+
+AT02     Fiabilidad       La aplicación debe operar de forma estable y predecible durante la
+                          publicación y gestión de reportes. Los errores deben manejarse de
+                          forma controlada, sin perder ni alterar la información ya almacenada.
+
+
+AT03     Disponibilidad   FailBook debe estar disponible de forma continua para que la
+                          comunidad pueda publicar y consultar reportes, y para que el Gestor
+                          de reportes y las dependencias receptoras los gestionen sin
+                          interrupciones no planificadas.
+
+AT04     Usabilidad       La aplicación debe ser simple, clara y fácil de usar para cualquier
+                          miembro de la comunidad académica, sin importar su nivel de
+                          experiencia tecnológica, de modo que reportar una falla o aportar
+                          información complementaria requiera pocos pasos.
+
+AT05     Trazabilidad     Cada reporte debe tener un identificador único y una fecha de
+                          registro, y conservar su estado y sus cambios durante todo el proceso
+                          (registro, clasificación, remisión y recepción), permitiendo saber en
+                          cualquier momento en qué etapa se encuentra.
+
+AT06     Mantenibilidad   El sistema debe estar diseñado y documentado de modo que facilite
+                          la corrección de errores y la incorporación de mejoras sin
+                          reestructuraciones mayores. El código debe seguir buenas prácticas
+                          de desarrollo y contar con documentación técnica actualizada.
+
+AT07     Escalabilidad    Aunque FailBook se concibe inicialmente para la sede Piedra
+                          Bolívar, su arquitectura debe permitir crecer en número de usuarios,
+                          reportes y sedes en versiones futuras sin requerir un rediseño
+                          completo.
+
+AT08     Compatibilidad   La aplicación debe ejecutarse correctamente en los dispositivos
+                          móviles y las versiones de sistema operativo definidos por el equipo,
+                          sin requerir software adicional.
+
+
+
+
+                                                                                                 30
+  4. Otros Requisitos
+       4.1 Requisitos de diseño
+
+Las restricciones de diseño generales se detallan en la sección 3.4. Para el desarrollo se establece lo
+siguiente:
+
+ Código         Requisito                                    Descripción
+
+ DIS-01     Lenguaje y            La aplicación será desarrollada teniendo como framework a React
+            framework móvil       Native y como lenguaje JavaScript
+
+
+ DIS-02     Lenguaje del          La aplicación debe implementarse teniendo como lenguaje y el
+            servidor              framework para backend node y JavaScript
+
+
+ DIS-03     Base de datos         La persistencia de reportes, información complementaria,
+                                  remisiones y catálogos debe realizarse en el motor de base de
+                                  datos, que se define como MySQL y MongoDB
+
+ DIS-04     Comunicación          La comunicación entre la aplicación y el servidor debe realizarse
+                                  mediante servicios con HTTPS.
+
+
+
+       4.2 Requisitos de implementación
+
+
+  Código         Requisito                                    Descripción
+
+ IMP-01      Entorno de           El equipo debe trabajar con un entorno de desarrollo integrado
+             desarrollo           compatible con react native, y con emuladores o dispositivos
+                                  reales para las pruebas.
+
+ IMP-02      Control de           El código fuente debe gestionarse en un repositorio con control de
+             versiones            versiones Git, con registro de los cambios realizados por cada
+                                  integrante.
+
+ IMP-03      Estándares de        El código debe seguir las convenciones de javascript, con
+             código               nombres claros y comentarios en las partes complejas, para
+                                  facilitar el mantenimiento.
+
+ IMP-04      Documentación        Debe mantenerse actualizada la documentación técnica de la
+             técnica              aplicación, incluyendo el modelo de datos y los servicios del
+                                  servidor.
+
+
+
+
+                                                                                                      31
+IMP-05   Entornos            Deben existir al menos un entorno de desarrollo y uno de
+                             producción, separados entre sí, para no afectar los datos reales
+                             durante las pruebas, esto a través de Git.
+
+
+    4.3 Requisitos de verificación
+
+
+Código      Requisito                                  Descripción
+
+VER-01    Criterios de    Cada requisito funcional se considera cumplido cuando su
+          aceptación      comportamiento coincide con el flujo del caso de uso del que
+                          proviene (CUN-01, CUN-02, CUN-03,CUN-04 o CUN-05),
+                          incluyendo sus cursos alternos.
+
+VER-02    Pruebas         Cada requisito funcional debe tener al menos un caso de prueba que
+          funcionales     verifique el flujo principal y uno que verifique cada curso alterno.
+
+
+VER-03    Pruebas no      Los requisitos no funcionales con medida numérica (rendimiento,
+          funcionales     disponibilidad, etc.) deben verificarse mediante pruebas que
+                          comparen el resultado con la meta definida.
+
+VER-04    Pruebas de      La aplicación debe probarse con usuarios representativos
+          usuario         (estudiantes y docentes) antes de su entrega, para validar su
+                          usabilidad.
+
+VER-05    Trazabilidad    Cada caso de prueba debe indicar el requisito que verifica, y todo
+                          requisito debe tener al menos un caso de prueba asociado.
+
+
+
+
+                                                                                                32
+
