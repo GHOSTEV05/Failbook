@@ -1,19 +1,20 @@
-require('dotenv').config();
-const express = require('express');
-const helmet = require('helmet');
-const cors = require('cors');
+const { cargarConfig } = require('./config/entorno');
+const { crearContenedor } = require('./config/contenedor');
+const { crearApp } = require('./app');
 
-const app = express();
-app.use(helmet());
-app.use(cors());
-app.use(express.json());
+const config = cargarConfig();
+// En pruebas se usan repositorios en memoria; en desarrollo y producción, MySQL y MongoDB.
+const contenedor = crearContenedor({ modo: config.entorno === 'test' ? 'memoria' : 'real', config });
+const app = crearApp(contenedor);
 
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
-
-// TODO (IA): registrar aquí las rutas de src/api/controllers (ver docs/06-plan-implementacion.md)
-
-const port = process.env.PORT || 3000;
 if (require.main === module) {
-  app.listen(port, () => console.log(`FailBook API en http://localhost:${port}`));
+  const servidor = app.listen(config.puerto, () => {
+    console.log(`FailBook API en http://localhost:${config.puerto}`);
+    if (contenedor.iniciarTareas) contenedor.iniciarTareas();
+  });
+  const apagar = () => servidor.close(() => contenedor.cerrar().finally(() => process.exit(0)));
+  process.on('SIGINT', apagar);
+  process.on('SIGTERM', apagar);
 }
+
 module.exports = app;
