@@ -4,13 +4,14 @@ const { v4: uuid } = require('uuid');
 const { cargarConfig } = require('../config/entorno');
 const { ConexionMySQL } = require('../persistence/mysql/conexion');
 const { UsuarioRepositoryMySQL } = require('../persistence/mysql/UsuarioRepositoryMySQL');
+const { CifradorDatosAES } = require('../persistence/adapters/CifradorDatosAES');
 const { ProveedorAutenticacionJWT } = require('../persistence/adapters/ProveedorAutenticacionJWT');
 const { crearUsuario } = require('../domain/Usuario');
 
 async function principal() {
   const config = cargarConfig();
   const db = new ConexionMySQL(config.mysql);
-  const repo = new UsuarioRepositoryMySQL(db);
+  const repo = new UsuarioRepositoryMySQL(db, new CifradorDatosAES(config.claveCifradoDatos));
   const proveedor = new ProveedorAutenticacionJWT(config.jwt);
   const hash = await proveedor.cifrarCredencial(process.env.SEMILLA_PASSWORD || 'Cambiar1234');
 

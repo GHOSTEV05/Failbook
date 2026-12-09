@@ -1,0 +1,61 @@
+# FailBook · producción (docs/03). Uso: docker compose -f docker-compose.prod.yml --env-file deploy/.env up -d --build
+# Los puertos solo se publican en 127.0.0.1: el acceso desde Internet entra por Nginx (HTTPS).
+name: failbook-prod
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: failbook-prod-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Falta MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-failbook}
+      MYSQL_USER: ${MYSQL_USER:-failbook}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Falta MYSQL_PASSWORD}
+    volumes:
+      - mysql_datos:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/02-ajustes.sql:/docker-entrypoint-initdb.d/02-ajustes.sql:ro
+      - ./database/03-cifrado.sql:/docker-entrypoint-initdb.d/03-cifrado.sql:ro
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  mongo:
+    image: mongo:7
+    container_name: failbook-prod-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_datos:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: failbook-prod-api
+    restart: unless-stopped
+    env_file: deploy/.env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MONGO_URI: mongodb://mongo:27017
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - ${DIRECTORIO_EVIDENCIAS:-./datos/evidencias}:/app/uploads
+    ports:
+      - "127.0.0.1:${API_PUERTO:-3000}:3000"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+volumes:
+  mysql_datos:
+  mongo_datos:

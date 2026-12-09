@@ -1,0 +1,6 @@
+# Solo backend/ y database/ entran en la imagen de la API.
+*
+!backend/package.json
+!backend/package-lock.json
+!backend/src
+!database

@@ -43,7 +43,8 @@ Cuentas de la semilla: `gestor@unicartagena.edu.co` (Gestor de reportes) y una c
 scripts/respaldo.sh                       # crea respaldos/AAAA-MM-DD_HHMM con MySQL, MongoDB y evidencias
 scripts/restaurar.sh respaldos/<carpeta>  # restaura (detén la API antes)
 ```
-Producción (Nginx, TLS, pm2, cron de respaldo): `docs/03-diagrama-despliegue.md`.
+## Producción
+Servidor Ubuntu con dominio: `DOMINIO=failbook.midominio.com CORREO_CERTBOT=tu@correo.com bash deploy/instalar-servidor.sh` (Docker, Nginx con HTTPS, firewall y respaldo diario). Detalle en `docs/03-diagrama-despliegue.md`.
 
 ## Documentación
 | Archivo | Contenido |

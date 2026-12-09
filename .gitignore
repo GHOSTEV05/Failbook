@@ -8,3 +8,7 @@ dist/
 coverage/
 *.log
 respaldos/
+
+# despliegue
+deploy/.env
+datos/
