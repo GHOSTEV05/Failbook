@@ -1,5 +1,14 @@
 require('dotenv').config();
+const fs = require('fs');
 const politicaDatos = require('./politicaDatos');
+
+const booleano = (valor, defecto) => (valor === undefined || valor === '' ? defecto : valor === 'true');
+
+// TLS hacia MySQL en producción (MYSQL_SSL=true; MYSQL_SSL_CA si el certificado no es de una CA pública).
+function sslMySQL(env) {
+  if (!booleano(env.MYSQL_SSL, false)) return undefined;
+  return env.MYSQL_SSL_CA ? { ca: fs.readFileSync(env.MYSQL_SSL_CA, 'utf8') } : {};
+}
 
 const entero = (valor, defecto) => {
   const n = Number.parseInt(valor, 10);
@@ -20,6 +29,10 @@ function cargarConfig(env = process.env) {
       database: env.MYSQL_DATABASE || 'failbook',
       user: env.MYSQL_USER || 'failbook',
       password: env.MYSQL_PASSWORD || 'failbook',
+      ssl: sslMySQL(env),
+      // caching_sha2_password sin TLS necesita pedir la clave pública del servidor. Solo se permite por
+      // omisión fuera de producción (MySQL local en Docker); en producción usar MYSQL_SSL.
+      allowPublicKeyRetrieval: booleano(env.MYSQL_ALLOW_PUBLIC_KEY_RETRIEVAL, (env.NODE_ENV || 'development') !== 'production'),
     },
     mongo: {
       uri: env.MONGO_URI || 'mongodb://localhost:27017',
