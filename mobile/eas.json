@@ -7,11 +7,11 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://failbook.example.com" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://failbook-udc.duckdns.org" }
     },
     "production": {
       "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://failbook.example.com" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://failbook-udc.duckdns.org" }
     }
   }
 }
