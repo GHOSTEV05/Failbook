@@ -11,6 +11,10 @@ class ServicioCorreoSMTP extends IServicioCorreo {
       port,
       secure: port === 465,
       auth: user ? { user, pass: password } : undefined,
+      // Sin estos límites un puerto bloqueado retiene el registro ~2 minutos (D-67).
+      connectionTimeout: 10000,
+      greetingTimeout: 10000,
+      socketTimeout: 20000,
     });
   }
 
